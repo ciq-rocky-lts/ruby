@@ -1,0 +1,28 @@
+From 1816c142a4d66a75c23ccf6fd89a06cbe422e34f Mon Sep 17 00:00:00 2001
+From: "NARUSE, Yui" <nurse@users.noreply.github.com>
+Date: Sat, 3 Feb 2024 22:35:44 +0900
+Subject: [PATCH] Fix test session reuse but expire (#9824)
+
+* OpenSSL 3.2.1 30 Jan 2024 is also broken
+
+Import 45064610725ddd81a5ea3775da35aa46985bc789 from ruby_3_3 branch
+tentatively.
+---
+ test/net/http/test_https.rb | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/test/net/http/test_https.rb b/test/net/http/test_https.rb
+index 7b97e39586..aef748dfa0 100644
+--- a/test/net/http/test_https.rb
++++ b/test/net/http/test_https.rb
+@@ -178,6 +178,7 @@ def test_session_reuse
+   def test_session_reuse_but_expire
+     # FIXME: The new_session_cb is known broken for clients in OpenSSL 1.1.0h.
+     skip if OpenSSL::OPENSSL_LIBRARY_VERSION =~ /OpenSSL 1.1.0h/
++    omit if OpenSSL::OPENSSL_LIBRARY_VERSION.include?('OpenSSL 3.2.')
+ 
+     http = Net::HTTP.new("localhost", config("port"))
+     http.use_ssl = true
+-- 
+2.44.0
+

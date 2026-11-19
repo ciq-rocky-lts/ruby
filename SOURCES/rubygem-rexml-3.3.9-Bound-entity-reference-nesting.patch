@@ -1,0 +1,73 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Thu, 19 Nov 2026 12:00:00 +0000
+Subject: [PATCH] Bound the nesting depth of entity references
+
+Each level of a nested entity reference recurses through
+BaseParser#entity and #unnormalize (SAX2, pull and stream parsers) or
+Entity#unnormalized and Text.unnormalize (tree parser). A chain of
+about 1,500 to 2,200 nested entity declarations, or about 190 inside a
+Fiber, exhausted the Ruby stack and raised SystemStackError, which is
+not a StandardError, before the entity expansion count limit was
+reached. Since rexml 3.3.6 the stream parser expands custom entities
+too, so it is newly exposed.
+
+Raise REXML::ParseException once references are nested more than
+REXML::Security::ENTITY_NESTING_LIMIT (40) deep, using the set of
+entities being expanded that Patch1008 introduces.
+
+There is no upstream fix at the time of writing; upstream detects
+cycles (Patch1008) but does not bound depth. Applied to the rexml
+3.3.9 bundled by Patch1001 by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+index f55088f..45c541e 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+@@ -2,6 +2,7 @@
+ require 'set'
+ require_relative 'child'
+ require_relative 'parseexception'
++require_relative 'security'
+ require_relative 'source'
+ require_relative 'xmltokens'
+ 
+@@ -79,6 +80,9 @@ module REXML
+ 
+       expanding ||= Set.new
+       raise REXML::ParseException.new("Detected an entity reference loop: #{@name}") if expanding.include?(@name)
++      if expanding.size >= Security::ENTITY_NESTING_LIMIT
++        raise REXML::ParseException.new("Entity references nested too deeply: #{@name}")
++      end
+ 
+       expanding.add(@name)
+       result = Text::unnormalize(@value, parent,
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 21de35a..3c10d66 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -541,6 +541,9 @@ module REXML
+ 
+         expanding ||= Set.new
+         raise REXML::ParseException.new("Detected an entity reference loop: #{reference}", @source) if expanding.include?(reference)
++        if expanding.size >= Security::ENTITY_NESTING_LIMIT
++          raise REXML::ParseException.new("Entity references nested too deeply: #{reference}", @source)
++        end
+ 
+         record_entity_expansion
+         expanding.add(reference)
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/security.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/security.rb
+index 99b7460..2550eca 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/security.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/security.rb
+@@ -24,5 +24,11 @@ module REXML
+     def self.entity_expansion_text_limit
+       return @@entity_expansion_text_limit
+     end
++
++    # Maximum depth of nested entity references expanded while
++    # unnormalizing text. Each level recurses, so deeper nesting would
++    # exhaust the Ruby stack (SystemStackError) instead of raising a
++    # ParseException. CIQ addition; not configurable.
++    ENTITY_NESTING_LIMIT = 40
+   end
+ end

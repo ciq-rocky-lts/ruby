@@ -1,0 +1,118 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Thu, 19 Nov 2026 12:00:00 +0000
+Subject: [PATCH] Validate attributes against the complete namespace scope
+
+rexml 3.3.x moved the namespace checks for attributes into the shared
+BaseParser, which the tree, SAX2 and pull parsers all use:
+
+* An ordinary end tag dropped the saved namespace bindings without
+  restoring them (only self-closing tags restored them), so a prefix
+  rebound or declared in a child stayed in effect after the child
+  closed. Valid attributes on a later sibling could be rejected as a
+  namespace conflict, a real conflict could be missed, and a prefix
+  used outside its scope was accepted instead of raising
+  UndefinedNamespaceException as rexml 3.2.5 did.
+
+* Attribute prefixes were resolved as each attribute was read, so a
+  namespace declaration after the attributes that use it was not
+  applied: two prefixed attributes with the same local name, whose
+  prefixes are declared later in the same tag, were rejected as a
+  conflict (rexml 3.2.5's SAX2 and pull parsers accepted them).
+
+Restore the saved bindings on every end tag, after the end tag has been
+validated, and check the expanded attribute names once the whole start
+tag has been read. Prefixes that are not declared are left to the
+existing UndefinedNamespaceException check. Error messages and
+positions for real conflicts are unchanged.
+
+There is no upstream fix at the time of writing. Applied to the rexml
+3.3.9 bundled by Patch1001 by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 3c10d66..18261b2 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -438,7 +438,6 @@ module REXML
+             # here explicitly.
+             @source.ensure_buffer
+             if @source.match("/", true)
+-              @namespaces_restore_stack.pop
+               last_tag = @tags.pop
+               md = @source.match(Private::CLOSE_PATTERN, true)
+               if md and !last_tag
+@@ -451,6 +450,7 @@ module REXML
+                 @source.position = start_position if md.nil?
+                 raise REXML::ParseException.new(message, @source)
+               end
++              pop_namespaces_restore
+               return [ :end_element, last_tag ]
+             elsif @source.match("!", true)
+               md = @source.match(/([^>]*>)/um)
+@@ -651,6 +651,26 @@ module REXML
+         end
+       end
+ 
++      def verify_attribute_expanded_names(namespaced_names, tag_end_position)
++        expanded_names = {}
++        namespaced_names.each do |prefix, local_part|
++          uri = @namespaces[prefix]
++          # An undefined prefix is reported by the caller.
++          next if prefix and uri.nil?
++          expanded_name = [uri, local_part]
++          existing_prefix = expanded_names[expanded_name]
++          if existing_prefix
++            message = "Namespace conflict in adding attribute " +
++                      "\"#{local_part}\": " +
++                      "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
++                      "prefix \"#{prefix}\" = \"#{uri}\""
++            @source.position = tag_end_position
++            raise REXML::ParseException.new(message, @source, self)
++          end
++          expanded_names[expanded_name] = prefix
++        end
++      end
++
+       def record_entity_expansion(delta=1)
+         @entity_expansion_count += delta
+         if @entity_expansion_count > @entity_expansion_limit
+@@ -780,13 +800,16 @@ module REXML
+ 
+       def parse_attributes(prefixes)
+         attributes = {}
+-        expanded_names = {}
++        namespaced_names = []
+         closed = false
+         while true
++          tag_end_position = @source.position
+           if @source.match(">", true)
++            verify_attribute_expanded_names(namespaced_names, tag_end_position)
+             return attributes, closed
+           elsif @source.match("/>", true)
+             closed = true
++            verify_attribute_expanded_names(namespaced_names, tag_end_position)
+             return attributes, closed
+           elsif match = @source.match(QNAME, true)
+             name = match[1]
+@@ -832,19 +855,9 @@ module REXML
+               raise REXML::ParseException.new(msg, @source, self)
+             end
+ 
+-            unless prefix == "xmlns"
+-              uri = @namespaces[prefix]
+-              expanded_name = [uri, local_part]
+-              existing_prefix = expanded_names[expanded_name]
+-              if existing_prefix
+-                message = "Namespace conflict in adding attribute " +
+-                          "\"#{local_part}\": " +
+-                          "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
+-                          "prefix \"#{prefix}\" = \"#{uri}\""
+-                raise REXML::ParseException.new(message, @source, self)
+-              end
+-              expanded_names[expanded_name] = prefix
+-            end
++            # Expanded names are checked once the whole start tag has been
++            # read, so that namespace declarations after an attribute apply.
++            namespaced_names << [prefix, local_part] unless prefix == "xmlns"
+ 
+             attributes[name] = value
+           else

@@ -1,0 +1,119 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Thu, 19 Nov 2026 12:00:00 +0000
+Subject: [PATCH] Decode each reference in streaming-parser text once
+
+BaseParser#unnormalize, used for text by the SAX2, pull and stream
+parsers, decoded references in several passes over the whole string:
+numeric character references first, then each distinct entity name
+with a regular expression built from the name, then &amp;. Text
+produced by one pass was decoded again by a later one, and a period in
+an entity name matched any character:
+
+* "&#38;amp;" became "&" instead of "&amp;", and "&#38;e;" was
+  expanded as the entity e instead of staying "&e;";
+* with entities "a.b" and "axb" declared, "&a.b;&axb;" expanded both
+  references as a.b.
+
+The tree parser (Text.unnormalize) decodes each reference once, by its
+exact name, and was not affected. Decode the streaming parsers' text
+the same way, in a single pass over the original references. Entity
+expansions are still counted against entity_expansion_limit, and each
+replacement is still charged against entity_expansion_text_limit before
+it is appended (Patch1007), with backslashes inserted literally.
+
+There is no upstream fix at the time of writing. Applied to the rexml
+3.3.9 bundled by Patch1001 by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 18261b2..8804b4d 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -575,51 +575,55 @@ module REXML
+         else
+           rv = string.dup
+         end
+-        matches = rv.scan( REFERENCE_RE )
+-        return rv if matches.size == 0
+-        rv.gsub!( Private::CHARACTER_REFERENCES ) {
+-          m=$1
+-          if m.start_with?("x")
+-            code_point = Integer(m[1..-1], 16)
++        return rv unless rv.include?("&")
++        # Each reference in the original text is decoded exactly once, by its
++        # exact name, as Text.unnormalize does, so text produced by one
++        # replacement is never decoded again. Bytes added by entity
++        # replacements are charged before each replacement is appended so
++        # that the expansion text limit bounds the memory used. Literal text
++        # is not charged.
++        expanded_bytes = 0
++        expansions = {}
++        rv.gsub!( REFERENCE_RE ) do |reference|
++          if reference.start_with?("&#")
++            m = reference[2..-2]
++            if m.start_with?("x")
++              code_point = Integer(m[1..-1], 16)
++            else
++              code_point = Integer(m, 10)
++            end
++            [code_point].pack('U*')
+           else
+-            code_point = Integer(m, 10)
+-          end
+-          [code_point].pack('U*')
+-        }
+-        matches.collect!{|x|x[0]}.compact!
+-        if filter
+-          matches.reject! do |entity_reference|
+-            filter.include?(entity_reference)
+-          end
+-        end
+-        if matches.size > 0
+-          # Bytes added by entity replacements in this text, charged before
+-          # each replacement is appended so that the expansion text limit
+-          # bounds the memory used. Literal text is not charged.
+-          expanded_bytes = 0
+-          matches.tally.each do |entity_reference, n|
+-            entity_expansion_count_before = @entity_expansion_count
+-            entity_value = entity( entity_reference, entities, expanding: expanding )
+-            if entity_value
+-              if n > 1
++            entity_reference = reference[1..-2]
++            if entity_reference == "amp"
++              "&"
++            elsif filter and filter.include?(entity_reference)
++              reference
++            else
++              if expansions.key?(entity_reference)
++                entity_value, entity_expansion_count_delta =
++                  expansions[entity_reference]
++                record_entity_expansion(entity_expansion_count_delta) if entity_value
++              else
++                entity_expansion_count_before = @entity_expansion_count
++                entity_value = entity( entity_reference, entities, expanding: expanding )
+                 entity_expansion_count_delta =
+                   @entity_expansion_count - entity_expansion_count_before
+-                record_entity_expansion(entity_expansion_count_delta * (n - 1))
++                expansions[entity_reference] =
++                  [entity_value, entity_expansion_count_delta]
+               end
+-              re = Private::DEFAULT_ENTITIES_PATTERNS[entity_reference] || /&#{entity_reference};/
+-              rv.gsub!( re ) do
++              if entity_value
+                 expanded_bytes += entity_value.bytesize
+                 if expanded_bytes > @entity_expansion_text_limit
+                   raise "entity expansion has grown too large"
+                 end
+                 entity_value
++              else
++                er = DEFAULT_ENTITIES[entity_reference]
++                er ? er[2] : reference
+               end
+-            else
+-              er = DEFAULT_ENTITIES[entity_reference]
+-              rv.gsub!( er[0], er[2] ) if er
+             end
+           end
+-          rv.gsub!( Private::DEFAULT_ENTITIES_PATTERNS['amp'], '&' )
+         end
+         rv
+       end

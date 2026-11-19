@@ -1,0 +1,4595 @@
+From: CIQ
+Subject: [PATCH] Update the bundled rexml gem from 3.2.5 to 3.3.9
+
+Replace .bundle/gems/rexml-3.2.5 with the rexml 3.3.9 sources as bundled
+in Ruby 3.1.7 (identical to the contents of rexml-3.3.9.gem on rubygems.org,
+sha256 d71875b85299f341edf47d44df0212e7658cbdf35aeb69cefdb63f57af3137c9),
+including the gemspec Ruby 3.1.7 ships for it, and bump the gems/bundled_gems
+entry. This is the rexml version Red Hat ships in the ruby:3.1 module.
+
+Fixes CVE-2024-35176, CVE-2024-39908, CVE-2024-41123, CVE-2024-41946 and
+CVE-2024-43398, and includes the CVE-2024-49761 fix (formerly Patch71).
+
+The spec removes gems/rexml-3.2.5.gem so the old gem is not installed.
+
+diff --git a/.bundle/gems/rexml-3.2.5/LICENSE.txt b/.bundle/gems/rexml-3.3.9/LICENSE.txt
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/LICENSE.txt
+rename to .bundle/gems/rexml-3.3.9/LICENSE.txt
+diff --git a/.bundle/gems/rexml-3.2.5/NEWS.md b/.bundle/gems/rexml-3.3.9/NEWS.md
+similarity index 28%
+rename from .bundle/gems/rexml-3.2.5/NEWS.md
+rename to .bundle/gems/rexml-3.3.9/NEWS.md
+index 84bbde2..3d17c28 100644
+--- a/.bundle/gems/rexml-3.2.5/NEWS.md
++++ b/.bundle/gems/rexml-3.3.9/NEWS.md
+@@ -1,15 +1,483 @@
+ # News
+ 
++## 3.3.9 - 2024-10-24 {#version-3-3-9}
++
++### Improvements
++
++  * Improved performance.
++    * GH-210
++    * Patch by NAITOH Jun.
++
++### Fixes
++
++  * Fixed a parse bug for text only invalid XML.
++    * GH-215
++    * Patch by NAITOH Jun.
++
++  * Fixed a parse bug that `&#0x...;` is accepted as a character
++    reference.
++
++### Thanks
++
++  * NAITOH Jun
++
++## 3.3.8 - 2024-09-29 {#version-3-3-8}
++
++### Improvements
++
++  * SAX2: Improve parse performance.
++    * GH-207
++    * Patch by NAITOH Jun.
++
++### Fixes
++
++  * Fixed a bug that unexpected attribute namespace conflict error for
++    the predefined "xml" namespace is reported.
++    * GH-208
++    * Patch by KITAITI Makoto
++
++### Thanks
++
++  * NAITOH Jun
++
++  * KITAITI Makoto
++
++## 3.3.7 - 2024-09-04 {#version-3-3-7}
++
++### Improvements
++
++  * Added local entity expansion limit methods
++    * GH-192
++    * GH-202
++    * Reported by takuya kodama.
++    * Patch by NAITOH Jun.
++
++  * Removed explicit strscan dependency
++    * GH-204
++    * Patch by Bo Anderson.
++
++### Thanks
++
++  * takuya kodama
++
++  * NAITOH Jun
++
++  * Bo Anderson
++
++## 3.3.6 - 2024-08-22 {#version-3-3-6}
++
++### Improvements
++
++  * Removed duplicated entity expansions for performance.
++    * GH-194
++    * Patch by Viktor Ivarsson.
++
++  * Improved namespace conflicted attribute check performance. It was
++    too slow for deep elements.
++    * Reported by l33thaxor.
++
++### Fixes
++
++  * Fixed a bug that default entity expansions are counted for
++    security check. Default entity expansions should not be counted
++    because they don't have a security risk.
++    * GH-198
++    * GH-199
++    * Patch Viktor Ivarsson
++
++  * Fixed a parser bug that parameter entity references in internal
++    subsets are expanded. It's not allowed in the XML specification.
++    * GH-191
++    * Patch by NAITOH Jun.
++
++  * Fixed a stream parser bug that user-defined entity references in
++    text aren't expanded.
++    * GH-200
++    * Patch by NAITOH Jun.
++
++### Thanks
++
++  * Viktor Ivarsson
++
++  * NAITOH Jun
++
++  * l33thaxor
++
++## 3.3.5 - 2024-08-12 {#version-3-3-5}
++
++### Fixes
++
++  * Fixed a bug that `REXML::Security.entity_expansion_text_limit`
++    check has wrong text size calculation in SAX and pull parsers.
++    * GH-193
++    * GH-195
++    * Reported by Viktor Ivarsson.
++    * Patch by NAITOH Jun.
++
++### Thanks
++
++  * Viktor Ivarsson
++
++  * NAITOH Jun
++
++## 3.3.4 - 2024-08-01 {#version-3-3-4}
++
++### Fixes
++
++  * Fixed a bug that `REXML::Security` isn't defined when
++    `REXML::Parsers::StreamParser` is used and
++    `rexml/parsers/streamparser` is only required.
++    * GH-189
++    * Patch by takuya kodama.
++
++### Thanks
++
++  * takuya kodama
++
++## 3.3.3 - 2024-08-01 {#version-3-3-3}
++
++### Improvements
++
++  * Added support for detecting invalid XML that has unsupported
++    content before root element
++    * GH-184
++    * Patch by NAITOH Jun.
++
++  * Added support for `REXML::Security.entity_expansion_limit=` and
++    `REXML::Security.entity_expansion_text_limit=` in SAX2 and pull
++    parsers
++    * GH-187
++    * Patch by NAITOH Jun.
++
++  * Added more tests for invalid XMLs.
++    * GH-183
++    * Patch by Watson.
++
++  * Added more performance tests.
++    * Patch by Watson.
++
++  * Improved parse performance.
++    * GH-186
++    * Patch by tomoya ishida.
++
++### Thanks
++
++  * NAITOH Jun
++
++  * Watson
++
++  * tomoya ishida
++
++## 3.3.2 - 2024-07-16 {#version-3-3-2}
++
++### Improvements
++
++  * Improved parse performance.
++    * GH-160
++    * Patch by NAITOH Jun.
++
++  * Improved parse performance.
++    * GH-169
++    * GH-170
++    * GH-171
++    * GH-172
++    * GH-173
++    * GH-174
++    * GH-175
++    * GH-176
++    * GH-177
++    * Patch by Watson.
++
++  * Added support for raising a parse exception when an XML has extra
++    content after the root element.
++    * GH-161
++    * Patch by NAITOH Jun.
++
++  * Added support for raising a parse exception when an XML
++    declaration exists in wrong position.
++    * GH-162
++    * Patch by NAITOH Jun.
++
++  * Removed needless a space after XML declaration in pretty print mode.
++    * GH-164
++    * Patch by NAITOH Jun.
++
++  * Stopped to emit `:text` event after the root element.
++    * GH-167
++    * Patch by NAITOH Jun.
++
++### Fixes
++
++  * Fixed a bug that SAX2 parser doesn't expand predefined entities for
++    `characters` callback.
++    * GH-168
++    * Patch by NAITOH Jun.
++
++### Thanks
++
++  * NAITOH Jun
++
++  * Watson
++
++## 3.3.1 - 2024-06-25 {#version-3-3-1}
++
++### Improvements
++
++  * Added support for detecting malformed top-level comments.
++    * GH-145
++    * Patch by Hiroya Fujinami.
++
++  * Improved `REXML::Element#attribute` performance.
++    * GH-146
++    * Patch by Hiroya Fujinami.
++
++  * Added support for detecting malformed `<!-->` comments.
++    * GH-147
++    * Patch by Hiroya Fujinami.
++
++  * Added support for detecting unclosed `DOCTYPE`.
++    * GH-152
++    * Patch by Hiroya Fujinami.
++
++  * Added `changlog_uri` metadata to gemspec.
++    * GH-156
++    * Patch by fynsta.
++
++  * Improved parse performance.
++    * GH-157
++    * GH-158
++    * Patch by NAITOH Jun.
++
++### Fixes
++
++  * Fixed a bug that large XML can't be parsed.
++    * GH-154
++    * Patch by NAITOH Jun.
++
++  * Fixed a bug that private constants are visible.
++    * GH-155
++    * Patch by NAITOH Jun.
++
++### Thanks
++
++  * Hiroya Fujinami
++
++  * NAITOH Jun
++
++  * fynsta
++
++## 3.3.0 - 2024-06-11 {#version-3-3-0}
++
++### Improvements
++
++  * Added support for strscan 0.7.0 installed with Ruby 2.6.
++    * GH-142
++    * Reported by Fernando Trigoso.
++
++### Thanks
++
++  * Fernando Trigoso
++
++## 3.2.9 - 2024-06-09 {#version-3-2-9}
++
++### Improvements
++
++  * Added support for old strscan.
++    * GH-132
++    * Reported by Adam.
++
++  * Improved attribute value parse performance.
++    * GH-135
++    * Patch by NAITOH Jun.
++
++  * Improved `REXML::Node#each_recursive` performance.
++    * GH-134
++    * GH-139
++    * Patch by Hiroya Fujinami.
++
++  * Improved text parse performance.
++    * Reported by mprogrammer.
++
++### Thanks
++
++  * Adam
++  * NAITOH Jun
++  * Hiroya Fujinami
++  * mprogrammer
++
++## 3.2.8 - 2024-05-16 {#version-3-2-8}
++
++### Fixes
++
++  * Suppressed a warning
++
++## 3.2.7 - 2024-05-16 {#version-3-2-7}
++
++### Improvements
++
++  * Improve parse performance by using `StringScanner`.
++
++    * GH-106
++    * GH-107
++    * GH-108
++    * GH-109
++    * GH-112
++    * GH-113
++    * GH-114
++    * GH-115
++    * GH-116
++    * GH-117
++    * GH-118
++    * GH-119
++    * GH-121
++
++    * Patch by NAITOH Jun.
++
++  * Improved parse performance when an attribute has many `<`s.
++
++    * GH-126
++
++### Fixes
++
++  * XPath: Fixed a bug of `normalize_space(array)`.
++
++    * GH-110
++    * GH-111
++
++    * Patch by flatisland.
++
++  * XPath: Fixed a bug that wrong position is used with nested path.
++
++    * GH-110
++    * GH-122
++
++    * Reported by jcavalieri.
++    * Patch by NAITOH Jun.
++
++  * Fixed a bug that an exception message can't be generated for
++    invalid encoding XML.
++
++    * GH-29
++    * GH-123
++
++    * Reported by DuKewu.
++    * Patch by NAITOH Jun.
++
++### Thanks
++
++  * NAITOH Jun
++  * flatisland
++  * jcavalieri
++  * DuKewu
++
++## 3.2.6 - 2023-07-27 {#version-3-2-6}
++
++### Improvements
++
++  * Required Ruby 2.5 or later explicitly.
++    [GH-69][gh-69]
++    [Patch by Ivo Anjo]
++
++  * Added documentation for maintenance cycle.
++    [GH-71][gh-71]
++    [Patch by Ivo Anjo]
++
++  * Added tutorial.
++    [GH-77][gh-77]
++    [GH-78][gh-78]
++    [Patch by Burdette Lamar]
++
++  * Improved performance and memory usage.
++    [GH-94][gh-94]
++    [Patch by fatkodima]
++
++  * `REXML::Parsers::XPathParser#abbreviate`: Added support for
++    function arguments.
++    [GH-95][gh-95]
++    [Reported by pulver]
++
++  * `REXML::Parsers::XPathParser#abbreviate`: Added support for string
++    literal that contains double-quote.
++    [GH-96][gh-96]
++    [Patch by pulver]
++
++  * `REXML::Parsers::XPathParser#abbreviate`: Added missing `/` to
++    `:descendant_or_self/:self/:parent`.
++    [GH-97][gh-97]
++    [Reported by pulver]
++
++  * `REXML::Parsers::XPathParser#abbreviate`: Added support for more patterns.
++    [GH-97][gh-97]
++    [Reported by pulver]
++
++### Fixes
++
++  * Fixed a typo in NEWS.
++    [GH-72][gh-72]
++    [Patch by Spencer Goodman]
++
++  * Fixed a typo in NEWS.
++    [GH-75][gh-75]
++    [Patch by Andrew Bromwich]
++
++  * Fixed documents.
++    [GH-87][gh-87]
++    [Patch by Alexander Ilyin]
++
++  * Fixed a bug that `Attriute` convert `'` and `&apos;` even when
++    `attribute_quote: :quote` is used.
++    [GH-92][gh-92]
++    [Reported by Edouard Brière]
++
++  * Fixed links in tutorial.
++    [GH-99][gh-99]
++    [Patch by gemmaro]
++
++
++### Thanks
++
++  * Ivo Anjo
++
++  * Spencer Goodman
++
++  * Andrew Bromwich
++
++  * Burdette Lamar
++
++  * Alexander Ilyin
++
++  * Edouard Brière
++
++  * fatkodima
++
++  * pulver
++
++  * gemmaro
++
++[gh-69]:https://github.com/ruby/rexml/issues/69
++[gh-71]:https://github.com/ruby/rexml/issues/71
++[gh-72]:https://github.com/ruby/rexml/issues/72
++[gh-75]:https://github.com/ruby/rexml/issues/75
++[gh-77]:https://github.com/ruby/rexml/issues/77
++[gh-87]:https://github.com/ruby/rexml/issues/87
++[gh-92]:https://github.com/ruby/rexml/issues/92
++[gh-94]:https://github.com/ruby/rexml/issues/94
++[gh-95]:https://github.com/ruby/rexml/issues/95
++[gh-96]:https://github.com/ruby/rexml/issues/96
++[gh-97]:https://github.com/ruby/rexml/issues/97
++[gh-98]:https://github.com/ruby/rexml/issues/98
++[gh-99]:https://github.com/ruby/rexml/issues/99
++
+ ## 3.2.5 - 2021-04-05 {#version-3-2-5}
+ 
+ ### Improvements
+ 
+   * Add more validations to XPath parser.
+ 
+-  * `require "rexml/docuemnt"` by default.
++  * `require "rexml/document"` by default.
+     [GitHub#36][Patch by Koichi ITO]
+ 
+-  * Don't add `#dcloe` method to core classes globally.
++  * Don't add `#dclone` method to core classes globally.
+     [GitHub#37][Patch by Akira Matsuda]
+ 
+   * Add more documentations.
+diff --git a/.bundle/gems/rexml-3.2.5/README.md b/.bundle/gems/rexml-3.3.9/README.md
+similarity index 69%
+rename from .bundle/gems/rexml-3.2.5/README.md
+rename to .bundle/gems/rexml-3.3.9/README.md
+index 27da0e4..e8ab508 100644
+--- a/.bundle/gems/rexml-3.2.5/README.md
++++ b/.bundle/gems/rexml-3.3.9/README.md
+@@ -6,7 +6,7 @@ REXML supports both tree and stream document parsing. Stream parsing is faster (
+ 
+ ## API
+ 
+-See the {API documentation}[https://ruby.github.io/rexml/]
++See the [API documentation](https://ruby.github.io/rexml/).
+ 
+ ## Usage
+ 
+@@ -33,6 +33,15 @@ doc = Document.new string
+ 
+ So parsing a string is just as easy as parsing a file.
+ 
++## Support
++
++REXML support follows the same maintenance cycle as Ruby releases, as shown on <https://www.ruby-lang.org/en/downloads/branches/>.
++
++If you are running on an end-of-life Ruby, do not expect modern REXML releases to be compatible with it; in fact, it's recommended that you DO NOT use this gem, and instead use the REXML version that came bundled with your end-of-life Ruby version.
++
++The `required_ruby_version` on the gemspec is kept updated on a [best-effort basis](https://github.com/ruby/rexml/pull/70) by the community.
++Up to version 3.2.5, this information was not set. That version [is known broken with at least Ruby < 2.3](https://github.com/ruby/rexml/issues/69).
++
+ ## Development
+ 
+ After checking out the repo, run `rake test` to run the tests.
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/context.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/context.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/context.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/context.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/child.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/child.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/child.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/child.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/document.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/document.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/document.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/document.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/element.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/element.rdoc
+similarity index 99%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/element.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/element.rdoc
+index f229275..4b3609b 100644
+--- a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/element.rdoc
++++ b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/element.rdoc
+@@ -369,7 +369,7 @@ to retrieve the first text node in a specified element:
+ 
+ Use method
+ {Element#has_text?}[../../../../REXML/Element.html#method-i-has_text-3F]
+-to determine whethe the element has text:
++to determine whether the element has text:
+ 
+   e = REXML::Element.new('foo')
+   e.has_text? # => false
+@@ -486,7 +486,7 @@ to remove a specific namespace from the element:
+ 
+ Use method
+ {Element#namespace}[../../../../REXML/Element.html#method-i-namespace]
+-to retrieve a speficic namespace URI for the element:
++to retrieve a specific namespace URI for the element:
+ 
+   xml_string = <<-EOT
+     <root>
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/node.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/node.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/node.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/node.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/parent.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/parent.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/rdoc/parent.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/rdoc/parent.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/child_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/child_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/child_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/child_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/document_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/document_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/document_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/document_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/element_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/element_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/element_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/element_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/master_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/master_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/master_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/master_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/node_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/node_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/node_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/node_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/parent_toc.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/parent_toc.rdoc
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/doc/rexml/tasks/tocs/parent_toc.rdoc
+rename to .bundle/gems/rexml-3.3.9/doc/rexml/tasks/tocs/parent_toc.rdoc
+diff --git a/.bundle/gems/rexml-3.3.9/doc/rexml/tutorial.rdoc b/.bundle/gems/rexml-3.3.9/doc/rexml/tutorial.rdoc
+new file mode 100644
+index 0000000..c85a70d
+--- /dev/null
++++ b/.bundle/gems/rexml-3.3.9/doc/rexml/tutorial.rdoc
+@@ -0,0 +1,1358 @@
++= \REXML Tutorial
++
++== Why \REXML?
++
++- Ruby's \REXML library is part of the Ruby distribution,
++  so using it requires no gem installations.
++- \REXML is fully maintained.
++- \REXML is mature, having been in use for long years.
++
++== To Include, or Not to Include?
++
++REXML is a module.
++To use it, you must require it:
++
++  require 'rexml' # => true
++
++If you do not also include it, you must fully qualify references to REXML:
++
++  REXML::Document # => REXML::Document
++
++If you also include the module, you may optionally omit <tt>REXML::</tt>:
++
++  include REXML
++  Document # => REXML::Document
++  REXML::Document # => REXML::Document
++
++== Preliminaries
++
++All examples here assume that the following code has been executed:
++
++  require 'rexml'
++  include REXML
++
++The source XML for many examples here is from file
++{books.xml}[https://www.w3schools.com/xml/books.xml] at w3schools.com.
++You may find it convenient to open that page in a new tab
++(Ctrl-click in some browsers).
++
++Note that your browser may display the XML with modified whitespace
++and without the XML declaration, which in this case is:
++
++  <?xml version="1.0" encoding="UTF-8"?>
++
++For convenience, we capture the XML into a string variable:
++
++  require 'open-uri'
++  source_string = URI.open('https://www.w3schools.com/xml/books.xml').read
++
++And into a file:
++
++  File.write('source_file.xml', source_string)
++
++Throughout these examples, variable +doc+ will hold only the document
++derived from these sources:
++
++  doc = Document.new(source_string)
++
++== Parsing \XML \Source
++
++=== Parsing a Document
++
++Use method REXML::Document::new to parse XML source.
++
++The source may be a string:
++
++  doc = Document.new(source_string)
++
++Or an \IO stream:
++
++  doc = File.open('source_file.xml', 'r') do |io|
++    Document.new(io)
++  end
++
++Method <tt>URI.open</tt> returns a StringIO object,
++so the source can be from a web page:
++
++  require 'open-uri'
++  io = URI.open("https://www.w3schools.com/xml/books.xml")
++  io.class # => StringIO
++  doc = Document.new(io)
++
++For any of these sources, the returned object is an REXML::Document:
++
++  doc       # => <UNDEFINED> ... </>
++  doc.class # => REXML::Document
++
++Note: <tt>'UNDEFINED'</tt> is the "name" displayed for a document,
++even though <tt>doc.name</tt> returns an empty string <tt>""</tt>.
++
++A parsed document may produce \REXML objects of many classes,
++but the two that are likely to be of greatest interest are
++REXML::Document and REXML::Element.
++These two classes are covered in great detail in this tutorial.
++
++=== Context (Parsing Options)
++
++The context for parsing a document is a hash that influences
++the way the XML is read and stored.
++
++The context entries are:
++
++- +:respect_whitespace+: controls treatment of whitespace.
++- +:compress_whitespace+: determines whether whitespace is compressed.
++- +:ignore_whitespace_nodes+: determines whether whitespace-only nodes are to be ignored.
++- +:raw+: controls treatment of special characters and entities.
++
++See {Element Context}[../context_rdoc.html].
++
++== Exploring the Document
++
++An REXML::Document object represents an XML document.
++
++The object inherits from its ancestor classes:
++
++- REXML::Child (includes module REXML::Node)
++  - REXML::Parent (includes module {Enumerable}[rdoc-ref:Enumerable]).
++    - REXML::Element (includes module REXML::Namespace).
++      - REXML::Document
++
++This section covers only those properties and methods that are unique to a document
++(that is, not inherited or included).
++
++=== Document Properties
++
++A document has several properties (other than its children);
++
++- Document type.
++- Node type.
++- Name.
++- Document.
++- XPath
++
++[Document Type]
++
++  A document may have a document type:
++
++    my_xml = '<!DOCTYPE foo>'
++    my_doc = Document.new(my_xml)
++    doc_type = my_doc.doctype
++    doc_type.class # => REXML::DocType
++    doc_type.to_s  # => "<!DOCTYPE foo>"
++
++[Node Type]
++
++  A document also has a node type (always +:document+):
++
++    doc.node_type # => :document
++
++[Name]
++
++  A document has a name (always an empty string):
++
++    doc.name # => ""
++
++[Document]
++
++  \Method REXML::Document#document returns +self+:
++
++    doc.document == doc # => true
++
++  An object of a different class (\REXML::Element or \REXML::Child)
++  may have a document, which is the document to which the object belongs;
++  if so, that document will be an \REXML::Document object.
++
++    doc.root.document.class # => REXML::Document
++
++[XPath]
++
++  \method REXML::Element#xpath returns the string xpath to the element,
++  relative to its most distant ancestor:
++
++    doc.root.class             # => REXML::Element
++    doc.root.xpath             # => "/bookstore"
++    doc.root.texts.first       # => "\n\n"
++    doc.root.texts.first.xpath # => "/bookstore/text()"
++
++  If there is no ancestor, returns the expanded name of the element:
++
++    Element.new('foo').xpath # => "foo"
++
++=== Document Children
++
++A document may have children of these types:
++
++- XML declaration.
++- Root element.
++- Text.
++- Processing instructions.
++- Comments.
++- CDATA.
++
++[XML Declaration]
++
++  A document may an XML declaration, which is stored as an REXML::XMLDecl object:
++
++    doc.xml_decl       # => <?xml ... ?>
++    doc.xml_decl.class # => REXML::XMLDecl
++
++    Document.new('').xml_decl # => <?xml ... ?>
++
++    my_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"'
++    my_doc = Document.new(my_xml)
++    xml_decl = my_doc.xml_decl
++    xml_decl.to_s  # => "<?xml version='1.0' encoding='UTF-8' standalone="yes"?>"
++
++  The version, encoding, and stand-alone values may be retrieved separately:
++
++    my_doc.version      # => "1.0"
++    my_doc.encoding     # => "UTF-8"
++    my_doc.stand_alone? # => "yes"
++
++[Root Element]
++
++  A document may have a single element child, called the _root_ _element_,
++  which is stored as an REXML::Element object;
++  it may be retrieved with method +root+:
++
++    doc.root           # => <bookstore> ... </>
++    doc.root.class     # => REXML::Element
++
++    Document.new('').root # => nil
++
++[Text]
++
++  A document may have text passages, each of which is stored
++  as an REXML::Text object:
++
++    doc.texts.each {|t| p [t.class, t] }
++
++  Output:
++
++    [REXML::Text, "\n"]
++
++[Processing Instructions]
++
++  A document may have processing instructions, which are stored
++  as REXML::Instruction objects:
++
++
++
++  Output:
++
++    [REXML::Instruction, <?p-i my-application ...?>]
++    [REXML::Instruction, <?p-i my-application ...?>]
++
++[Comments]
++
++  A document may have comments, which are stored
++  as REXML::Comment objects:
++
++    my_xml = <<-EOT
++      <!--foo-->
++      <!--bar-->
++    EOT
++    my_doc = Document.new(my_xml)
++    my_doc.comments.each {|c| p [c.class, c] }
++
++  Output:
++
++    [REXML::Comment, #<REXML::Comment: @parent=<UNDEFINED> ... </>, @string="foo">]
++    [REXML::Comment, #<REXML::Comment: @parent=<UNDEFINED> ... </>, @string="bar">]
++
++[CDATA]
++
++  A document may have CDATA entries, which are stored
++  as REXML::CData objects:
++
++    my_xml = <<-EOT
++      <![CDATA[foo]]>
++      <![CDATA[bar]]>
++    EOT
++    my_doc = Document.new(my_xml)
++    my_doc.cdatas.each {|cd| p [cd.class, cd] }
++
++  Output:
++
++    [REXML::CData, "foo"]
++    [REXML::CData, "bar"]
++
++The payload of a document is a tree of nodes, descending from the root element:
++
++  doc.root.children.each do |child|
++    p [child, child.class]
++  end
++
++Output:
++
++  [REXML::Text, "\n\n"]
++  [REXML::Element, <book category='cooking'> ... </>]
++  [REXML::Text, "\n\n"]
++  [REXML::Element, <book category='children'> ... </>]
++  [REXML::Text, "\n\n"]
++  [REXML::Element, <book category='web'> ... </>]
++  [REXML::Text, "\n\n"]
++  [REXML::Element, <book category='web' cover='paperback'> ... </>]
++  [REXML::Text, "\n\n"]
++
++== Exploring an Element
++
++An REXML::Element object represents an XML element.
++
++The object inherits from its ancestor classes:
++
++- REXML::Child (includes module REXML::Node)
++  - REXML::Parent (includes module {Enumerable}[rdoc-ref:Enumerable]).
++    - REXML::Element (includes module REXML::Namespace).
++
++This section covers methods:
++
++- Defined in REXML::Element itself.
++- Inherited from REXML::Parent and REXML::Child.
++- Included from REXML::Node.
++
++=== Inside the Element
++
++[Brief String Representation]
++
++  Use method REXML::Element#inspect to retrieve a brief string representation.
++
++    doc.root.inspect # => "<bookstore> ... </>"
++
++  The ellipsis (<tt>...</tt>) indicates that the element has children.
++  When there are no children, the ellipsis is omitted:
++
++    Element.new('foo').inspect # => "<foo/>"
++
++  If the element has attributes, those are also included:
++
++    doc.root.elements.first.inspect # => "<book category='cooking'> ... </>"
++
++[Extended String Representation]
++
++  Use inherited method REXML::Child.bytes to retrieve an extended
++  string representation.
++
++    doc.root.bytes # => "<bookstore>\n\n<book category='cooking'>\n  <title lang='en'>Everyday Italian</title>\n  <author>Giada De Laurentiis</author>\n  <year>2005</year>\n  <price>30.00</price>\n</book>\n\n<book category='children'>\n  <title lang='en'>Harry Potter</title>\n  <author>J K. Rowling</author>\n  <year>2005</year>\n  <price>29.99</price>\n</book>\n\n<book category='web'>\n  <title lang='en'>XQuery Kick Start</title>\n  <author>James McGovern</author>\n  <author>Per Bothner</author>\n  <author>Kurt Cagle</author>\n  <author>James Linn</author>\n  <author>Vaidyanathan Nagarajan</author>\n  <year>2003</year>\n  <price>49.99</price>\n</book>\n\n<book category='web' cover='paperback'>\n  <title lang='en'>Learning XML</title>\n  <author>Erik T. Ray</author>\n  <year>2003</year>\n  <price>39.95</price>\n</book>\n\n</bookstore>"
++
++[Node Type]
++
++  Use method REXML::Element#node_type to retrieve the node type (always +:element+):
++
++    doc.root.node_type # => :element
++
++[Raw Mode]
++
++  Use method REXML::Element#raw to retrieve whether (+true+ or +nil+)
++  raw mode is set.
++
++    doc.root.raw # => nil
++
++[Context]
++
++  Use method REXML::Element#context to retrieve the context hash
++  (see {Element Context}[../context_rdoc.html]):
++
++    doc.root.context # => {}
++
++=== Relationships
++
++An element may have:
++
++- Ancestors.
++- Siblings.
++- Children.
++
++==== Ancestors
++
++[Containing Document]
++
++  Use method REXML::Element#document to retrieve the containing document, if any:
++
++    ele = doc.root.elements.first   # => <book category='cooking'> ... </>
++    ele.document                    # => <UNDEFINED> ... </>
++    ele = Element.new('foo')        # => <foo/>
++    ele.document                    # => nil
++
++[Root Element]
++
++  Use method REXML::Element#root to retrieve the root element:
++
++    ele = doc.root.elements.first   # => <book category='cooking'> ... </>
++    ele.root                        # => <bookstore> ... </>
++    ele = Element.new('foo')        # => <foo/>
++    ele.root                        # => <foo/>
++
++[Root Node]
++
++  Use method REXML::Element#root_node to retrieve the most distant ancestor,
++  which is the containing document, if any, otherwise the root element:
++
++    ele = doc.root.elements.first   # => <book category='cooking'> ... </>
++    ele.root_node                   # => <UNDEFINED> ... </>
++    ele = Element.new('foo')        # => <foo/>
++    ele.root_node                   # => <foo/>
++
++[Parent]
++
++  Use inherited method REXML::Child#parent to retrieve the parent
++
++    ele = doc.root                # => <bookstore> ... </>
++    ele.parent                    # => <UNDEFINED> ... </>
++    ele = doc.root.elements.first # => <book category='cooking'> ... </>
++    ele.parent                    # => <bookstore> ... </>
++
++  Use included method REXML::Node#index_in_parent to retrieve the index
++  of the element among all of its parents children (not just the element children).
++  Note that while the index for <tt>doc.root.elements[n]</tt> is 1-based,
++  the returned index is 0-based.
++
++    doc.root.children # =>
++      # ["\n\n",
++      #  <book category='cooking'> ... </>,
++      #  "\n\n",
++      #  <book category='children'> ... </>,
++      #  "\n\n",
++      #  <book category='web'> ... </>,
++      #  "\n\n",
++      #  <book category='web' cover='paperback'> ... </>,
++      #  "\n\n"]
++    ele = doc.root.elements[1] # => <book category='cooking'> ... </>
++    ele.index_in_parent # => 2
++    ele = doc.root.elements[2]  # => <book category='children'> ... </>
++    ele.index_in_parent# => 4
++
++==== Siblings
++
++[Next Element]
++
++  Use method REXML::Element#next_element to retrieve the first following
++  sibling that is itself an element (+nil+ if there is none):
++
++    ele = doc.root.elements[1]
++    while ele do
++      p [ele.class, ele]
++      ele = ele.next_element
++    end
++    p ele
++
++  Output:
++
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++
++[Previous Element]
++
++  Use method REXML::Element#previous_element to retrieve the first preceding
++  sibling that is itself an element (+nil+ if there is none):
++
++    ele = doc.root.elements[4]
++    while ele do
++      p [ele.class, ele]
++      ele = ele.previous_element
++    end
++    p ele
++
++  Output:
++
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Element, <book category='cooking'> ... </>]
++
++[Next Node]
++
++  Use included method REXML::Node.next_sibling_node
++  (or its alias <tt>next_sibling</tt>) to retrieve the first following node
++  regardless of its class:
++
++    node = doc.root.children[0]
++    while node do
++      p [node.class, node]
++      node = node.next_sibling
++    end
++    p node
++
++  Output:
++
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++    [REXML::Text, "\n\n"]
++
++[Previous Node]
++
++  Use included method REXML::Node.previous_sibling_node
++  (or its alias <tt>previous_sibling</tt>) to retrieve the first preceding node
++  regardless of its class:
++
++    node = doc.root.children[-1]
++    while node do
++      p [node.class, node]
++      node = node.previous_sibling
++    end
++    p node
++
++  Output:
++
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Text, "\n\n"]
++
++==== Children
++
++[Child Count]
++
++  Use inherited method REXML::Parent.size to retrieve the count
++  of nodes (of all types) in the element:
++
++    doc.root.size # => 9
++
++[Child Nodes]
++
++  Use inherited method REXML::Parent.children to retrieve an array
++  of the child nodes (of all types):
++
++    doc.root.children # =>
++                      # ["\n\n",
++                      #  <book category='cooking'> ... </>,
++                      #  "\n\n",
++                      #  <book category='children'> ... </>,
++                      #  "\n\n",
++                      #  <book category='web'> ... </>,
++                      #  "\n\n",
++                      #  <book category='web' cover='paperback'> ... </>,
++                      #  "\n\n"]
++
++[Child at Index]
++
++  Use method REXML::Element#[] to retrieve the child at a given numerical index,
++  or +nil+ if there is no such child:
++
++    doc.root[0]  # => "\n\n"
++    doc.root[1]  # => <book category='cooking'> ... </>
++    doc.root[7]  # => <book category='web' cover='paperback'> ... </>
++    doc.root[8]  # => "\n\n"
++
++    doc.root[-1] # => "\n\n"
++    doc.root[-2] # => <book category='web' cover='paperback'> ... </>
++
++    doc.root[50] # => nil
++
++[Index of Child]
++
++  Use method REXML::Parent#index to retrieve the zero-based child index
++  of the given object, or <tt>#size - 1</tt> if there is no such child:
++
++    ele = doc.root     # => <bookstore> ... </>
++    ele.index(ele[0])  # => 0
++    ele.index(ele[1])  # => 1
++    ele.index(ele[7])  # => 7
++    ele.index(ele[8])  # => 8
++
++    ele.index(ele[-1]) # => 8
++    ele.index(ele[-2]) # => 7
++
++    ele.index(ele[50]) # => 8
++
++[Element Children]
++
++  Use method REXML::Element#has_elements? to retrieve whether the element
++  has element children:
++
++    doc.root.has_elements?                  # => true
++    REXML::Element.new('foo').has_elements? # => false
++
++  Use method REXML::Element#elements to retrieve the REXML::Elements object
++  containing the element children:
++
++    eles = doc.root.elements
++    eles      # => #<REXML::Elements:0x000001ee2848e960 @element=<bookstore> ... </>>
++    eles.size # => 4
++    eles.each {|e| p [e.class], e }
++
++  Output:
++
++    [<book category='cooking'> ... </>,
++     <book category='children'> ... </>,
++     <book category='web'> ... </>,
++     <book category='web' cover='paperback'> ... </>
++    ]
++
++Note that while in this example, all the element children of the root element are
++elements of the same name, <tt>'book'</tt>, that is not true of all documents;
++a root element (or any other element) may have any mixture of child elements.
++
++[CDATA Children]
++
++  Use method REXML::Element#cdatas to retrieve a frozen array of CDATA children:
++
++    my_xml = <<-EOT
++      <root>
++        <![CDATA[foo]]>
++        <![CDATA[bar]]>
++      </root>
++    EOT
++    my_doc = REXML::Document.new(my_xml)
++    cdatas my_doc.root.cdatas
++    cdatas.frozen?              # => true
++    cdatas.map {|cd| cd.class } # => [REXML::CData, REXML::CData]
++
++[Comment Children]
++
++  Use method REXML::Element#comments to retrieve a frozen array of comment children:
++
++    my_xml = <<-EOT
++      <root>
++        <!--foo-->
++        <!--bar-->
++      </root>
++    EOT
++    my_doc = REXML::Document.new(my_xml)
++    comments = my_doc.root.comments
++    comments.frozen?            # => true
++    comments.map {|c| c.class } # => [REXML::Comment, REXML::Comment]
++    comments.map {|c| c.to_s }  # => ["foo", "bar"]
++
++[Processing Instruction Children]
++
++  Use method REXML::Element#instructions to retrieve a frozen array
++  of processing instruction children:
++
++    my_xml = <<-EOT
++      <root>
++        <?target0 foo?>
++        <?target1 bar?>
++      </root>
++    EOT
++    my_doc = REXML::Document.new(my_xml)
++    instrs = my_doc.root.instructions
++    instrs.frozen?            # => true
++    instrs.map {|i| i.class } # => [REXML::Instruction, REXML::Instruction]
++    instrs.map {|i| i.to_s }  # => ["<?target0 foo?>", "<?target1 bar?>"]
++
++[Text Children]
++
++  Use method REXML::Element#has_text? to retrieve whether the element
++  has text children:
++
++    doc.root.has_text?                  # => true
++    REXML::Element.new('foo').has_text? # => false
++
++  Use method REXML::Element#texts to retrieve a frozen array of text children:
++
++    my_xml = '<root><a/>text<b/>more<c/></root>'
++    my_doc = REXML::Document.new(my_xml)
++    texts = my_doc.root.texts
++    texts.frozen?            # => true
++    texts.map {|t| t.class } # => [REXML::Text, REXML::Text]
++    texts.map {|t| t.to_s }  # => ["text", "more"]
++
++[Parenthood]
++
++  Use inherited method REXML::Parent.parent? to retrieve whether the element is a parent;
++  always returns +true+; only REXML::Child#parent returns +false+.
++
++     doc.root.parent? # => true
++
++=== Element Attributes
++
++Use method REXML::Element#has_attributes? to return whether the element
++has attributes:
++
++  ele = doc.root           # => <bookstore> ... </>
++  ele.has_attributes?      # => false
++  ele = ele.elements.first # => <book category='cooking'> ... </>
++  ele.has_attributes?      # => true
++
++Use method REXML::Element#attributes to return the hash
++containing the attributes for the element.
++Each hash key is a string attribute name;
++each hash value is an REXML::Attribute object.
++
++  ele = doc.root                  # => <bookstore> ... </>
++  attrs = ele.attributes          # => {}
++
++  ele = ele.elements.first        # => <book category='cooking'> ... </>
++  attrs = ele.attributes          # => {"category"=>category='cooking'}
++  attrs.size                      # => 1
++  attr_name = attrs.keys.first    # => "category"
++  attr_name.class                 # => String
++  attr_value = attrs.values.first # => category='cooking'
++  attr_value.class                # => REXML::Attribute
++
++Use method REXML::Element#[] to retrieve the string value for a given attribute,
++which may be given as either a string or a symbol:
++
++  ele = doc.root.elements.first # => <book category='cooking'> ... </>
++  attr_value = ele['category']  # => "cooking"
++  attr_value.class              # => String
++  ele['nosuch']                  # => nil
++
++Use method REXML::Element#attribute to retrieve the value of a named attribute:
++
++  my_xml = "<root xmlns:a='a' a:x='a:x' x='x'/>"
++  my_doc = REXML::Document.new(my_xml)
++  my_doc.root.attribute("x")      # => x='x'
++  my_doc.root.attribute("x", "a") # => a:x='a:x'
++
++== Whitespace
++
++Use method REXML::Element#ignore_whitespace_nodes to determine whether
++whitespace nodes were ignored when the XML was parsed;
++returns +true+ if so, +nil+ otherwise.
++
++Use method REXML::Element#whitespace to determine whether whitespace
++is respected for the element; returns +true+ if so, +false+ otherwise.
++
++== Namespaces
++
++Use method REXML::Element#namespace to retrieve the string namespace URI
++for the element, which may derive from one of its ancestors:
++
++  xml_string = <<-EOT
++    <root>
++       <a xmlns='1' xmlns:y='2'>
++         <b/>
++         <c xmlns:z='3'/>
++       </a>
++    </root>
++  EOT
++  d = Document.new(xml_string)
++  b = d.elements['//b']
++  b.namespace      # => "1"
++  b.namespace('y') # => "2"
++  b.namespace('nosuch') # => nil
++
++Use method REXML::Element#namespaces to retrieve a hash of all defined namespaces
++in the element and its ancestors:
++
++  xml_string = <<-EOT
++    <root>
++       <a xmlns:x='1' xmlns:y='2'>
++         <b/>
++         <c xmlns:z='3'/>
++       </a>
++    </root>
++  EOT
++  d = Document.new(xml_string)
++  d.elements['//a'].namespaces # => {"x"=>"1", "y"=>"2"}
++  d.elements['//b'].namespaces # => {"x"=>"1", "y"=>"2"}
++  d.elements['//c'].namespaces # => {"x"=>"1", "y"=>"2", "z"=>"3"}
++
++Use method REXML::Element#prefixes to retrieve an array of the string prefixes (names)
++of all defined namespaces in the element and its ancestors:
++
++  xml_string = <<-EOT
++    <root>
++       <a xmlns:x='1' xmlns:y='2'>
++         <b/>
++         <c xmlns:z='3'/>
++       </a>
++    </root>
++  EOT
++  d = Document.new(xml_string, {compress_whitespace: :all})
++  d.elements['//a'].prefixes # => ["x", "y"]
++  d.elements['//b'].prefixes # => ["x", "y"]
++  d.elements['//c'].prefixes # => ["x", "y", "z"]
++
++== Traversing
++
++You can use certain methods to traverse children of the element.
++Each child that meets given criteria is yielded to the given block.
++
++[Traverse All Children]
++
++  Use inherited method REXML::Parent#each (or its alias #each_child) to traverse
++  all children of the element:
++
++    doc.root.each {|child| p [child.class, child] }
++
++  Output:
++
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Text, "\n\n"]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++    [REXML::Text, "\n\n"]
++
++[Traverse Element Children]
++
++  Use method REXML::Element#each_element to traverse only the element children
++  of the element:
++
++    doc.root.each_element {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++
++[Traverse Element Children with Attribute]
++
++  Use method REXML::Element#each_element_with_attribute with the single argument
++  +attr_name+ to traverse each element child that has the given attribute:
++
++    my_doc = Document.new '<a><b id="1"/><c id="2"/><d id="1"/><e/></a>'
++    my_doc.root.each_element_with_attribute('id') {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b id='1'/>]
++    [REXML::Element, <c id='2'/>]
++    [REXML::Element, <d id='1'/>]
++
++  Use the same method with a second argument +value+ to traverse
++  each element child element that has the given attribute and value:
++
++    my_doc.root.each_element_with_attribute('id', '1') {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b id='1'/>]
++    [REXML::Element, <d id='1'/>]
++
++  Use the same method with a third argument +max+ to traverse
++  no more than the given number of element children:
++
++    my_doc.root.each_element_with_attribute('id', '1', 1) {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b id='1'/>]
++
++  Use the same method with a fourth argument +xpath+ to traverse
++  only those element children that match the given xpath:
++
++    my_doc.root.each_element_with_attribute('id', '1', 2, '//d') {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <d id='1'/>]
++
++[Traverse Element Children with Text]
++
++  Use method REXML::Element#each_element_with_text with no arguments
++  to traverse those element children that have text:
++
++    my_doc = Document.new '<a><b>b</b><c>b</c><d>d</d><e/></a>'
++    my_doc.root.each_element_with_text {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b> ... </>]
++    [REXML::Element, <c> ... </>]
++    [REXML::Element, <d> ... </>]
++
++  Use the same method with the single argument +text+ to traverse
++  those element children that have exactly that text:
++
++    my_doc.root.each_element_with_text('b') {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b> ... </>]
++    [REXML::Element, <c> ... </>]
++
++  Use the same method with additional second argument +max+ to traverse
++  no more than the given number of element children:
++
++    my_doc.root.each_element_with_text('b', 1) {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <b> ... </>]
++
++  Use the same method with additional third argument +xpath+ to traverse
++  only those element children that also match the given xpath:
++
++    my_doc.root.each_element_with_text('b', 2, '//c') {|e| p [e.class, e] }
++
++  Output:
++
++    [REXML::Element, <c> ... </>]
++
++[Traverse Element Children's Indexes]
++
++  Use inherited method REXML::Parent#each_index to traverse all children's indexes
++  (not just those of element children):
++
++    doc.root.each_index {|i| print i }
++
++  Output:
++
++    012345678
++
++[Traverse Children Recursively]
++
++  Use included method REXML::Node#each_recursive to traverse all children recursively:
++
++    doc.root.each_recursive {|child| p [child.class, child] }
++
++  Output:
++
++    [REXML::Element, <book category='cooking'> ... </>]
++    [REXML::Element, <title lang='en'> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <year> ... </>]
++    [REXML::Element, <price> ... </>]
++    [REXML::Element, <book category='children'> ... </>]
++    [REXML::Element, <title lang='en'> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <year> ... </>]
++    [REXML::Element, <price> ... </>]
++    [REXML::Element, <book category='web'> ... </>]
++    [REXML::Element, <title lang='en'> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <year> ... </>]
++    [REXML::Element, <price> ... </>]
++    [REXML::Element, <book category='web' cover='paperback'> ... </>]
++    [REXML::Element, <title lang='en'> ... </>]
++    [REXML::Element, <author> ... </>]
++    [REXML::Element, <year> ... </>]
++    [REXML::Element, <price> ... </>]
++
++== Searching
++
++You can use certain methods to search among the descendants of an element.
++
++Use method REXML::Element#get_elements to retrieve all element children of the element
++that match the given +xpath+:
++
++  xml_string = <<-EOT
++  <root>
++    <a level='1'>
++      <a level='2'/>
++    </a>
++  </root>
++  EOT
++  d = Document.new(xml_string)
++  d.root.get_elements('//a') # => [<a level='1'> ... </>, <a level='2'/>]
++
++Use method REXML::Element#get_text with no argument to retrieve the first text node
++in the first child:
++
++  my_doc = Document.new "<p>some text <b>this is bold!</b> more text</p>"
++  text_node = my_doc.root.get_text
++  text_node.class # => REXML::Text
++  text_node.to_s  # => "some text "
++
++Use the same method with argument +xpath+ to retrieve the first text node
++in the first child that matches the xpath:
++
++  my_doc.root.get_text(1) # => "this is bold!"
++
++Use method REXML::Element#text with no argument to retrieve the text
++from the first text node in the first child:
++
++  my_doc = Document.new "<p>some text <b>this is bold!</b> more text</p>"
++  text_node = my_doc.root.text
++  text_node.class # => String
++  text_node       # => "some text "
++
++Use the same method with argument +xpath+ to retrieve the text from the first text node
++in the first child that matches the xpath:
++
++  my_doc.root.text(1) # => "this is bold!"
++
++Use included method REXML::Node#find_first_recursive
++to retrieve the first descendant element
++for which the given block returns a truthy value, or +nil+ if none:
++
++  doc.root.find_first_recursive do |ele|
++    ele.name == 'price'
++  end # => <price> ... </>
++  doc.root.find_first_recursive do |ele|
++    ele.name == 'nosuch'
++  end # => nil
++
++== Editing
++
++=== Editing a Document
++
++[Creating a Document]
++
++  Create a new document with method REXML::Document::new:
++
++    doc = Document.new(source_string)
++    empty_doc = REXML::Document.new
++
++[Adding to the Document]
++
++  Add an XML declaration with method REXML::Document#add
++  and an argument of type REXML::XMLDecl:
++
++    my_doc = Document.new
++    my_doc.xml_decl.to_s # => ""
++    my_doc.add(XMLDecl.new('2.0'))
++    my_doc.xml_decl.to_s # => "<?xml version='2.0'?>"
++
++  Add a document type with method REXML::Document#add
++  and an argument of type REXML::DocType:
++
++    my_doc = Document.new
++    my_doc.doctype.to_s # => ""
++    my_doc.add(DocType.new('foo'))
++    my_doc.doctype.to_s # => "<!DOCTYPE foo>"
++
++  Add a node of any other REXML type with method REXML::Document#add and an argument
++  that is not of type REXML::XMLDecl or REXML::DocType:
++
++    my_doc = Document.new
++    my_doc.add(Element.new('foo'))
++    my_doc.to_s # => "<foo/>"
++
++  Add an existing element as the root element with method REXML::Document#add_element:
++
++    ele = Element.new('foo')
++    my_doc = Document.new
++    my_doc.add_element(ele)
++    my_doc.root # => <foo/>
++
++  Create and add an element as the root element with method REXML::Document#add_element:
++
++    my_doc = Document.new
++    my_doc.add_element('foo')
++    my_doc.root # => <foo/>
++
++=== Editing an Element
++
++==== Creating an Element
++
++Create a new element with method REXML::Element::new:
++
++  ele = Element.new('foo') # => <foo/>
++
++==== Setting Element Properties
++
++Set the context for an element with method REXML::Element#context=
++(see {Element Context}[../context_rdoc.html]):
++
++  ele.context # => nil
++  ele.context = {ignore_whitespace_nodes: :all}
++  ele.context # => {:ignore_whitespace_nodes=>:all}
++
++Set the parent for an element with inherited method REXML::Child#parent=
++
++  ele.parent # => nil
++  ele.parent = Element.new('bar')
++  ele.parent # => <bar/>
++
++Set the text for an element with method REXML::Element#text=:
++
++  ele.text # => nil
++  ele.text = 'bar'
++  ele.text # => "bar"
++
++==== Adding to an Element
++
++Add a node as the last child with inherited method REXML::Parent#add (or its alias #push):
++
++  ele = Element.new('foo') # => <foo/>
++  ele.push(Text.new('bar'))
++  ele.push(Element.new('baz'))
++  ele.children # => ["bar", <baz/>]
++
++Add a node as the first child with inherited method REXML::Parent#unshift:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.unshift(Element.new('bar'))
++  ele.unshift(Text.new('baz'))
++  ele.children # => ["bar", <baz/>]
++
++Add an element as the last child with method REXML::Element#add_element:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_element(Element.new('baz'))
++  ele.children # => [<bar/>, <baz/>]
++
++Add a text node as the last child with method REXML::Element#add_text:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_text('bar')
++  ele.add_text(Text.new('baz'))
++  ele.children # => ["bar", "baz"]
++
++Insert a node before a given node with method REXML::Parent#insert_before:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_text('bar')
++  ele.add_text(Text.new('baz'))
++  ele.children    # => ["bar", "baz"]
++  target = ele[1] # => "baz"
++  ele.insert_before(target, Text.new('bat'))
++  ele.children    # => ["bar", "bat", "baz"]
++
++Insert a node after a given node with method REXML::Parent#insert_after:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_text('bar')
++  ele.add_text(Text.new('baz'))
++  ele.children    # => ["bar", "baz"]
++  target = ele[0] # => "bar"
++  ele.insert_after(target, Text.new('bat'))
++  ele.children    # => ["bar", "bat", "baz"]
++
++Add an attribute with method REXML::Element#add_attribute:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_attribute('bar', 'baz')
++  ele.add_attribute(Attribute.new('bat', 'bam'))
++  ele.attributes # => {"bar"=>bar='baz', "bat"=>bat='bam'}
++
++Add multiple attributes with method REXML::Element#add_attributes:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_attributes({'bar' => 'baz', 'bat' => 'bam'})
++  ele.add_attributes([['ban', 'bap'], ['bah', 'bad']])
++  ele.attributes # => {"bar"=>bar='baz', "bat"=>bat='bam', "ban"=>ban='bap', "bah"=>bah='bad'}
++
++Add a namespace with method REXML::Element#add_namespace:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_namespace('bar')
++  ele.add_namespace('baz', 'bat')
++  ele.namespaces # => {"xmlns"=>"bar", "baz"=>"bat"}
++
++==== Deleting from an Element
++
++Delete a specific child object with inherited method REXML::Parent#delete:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.children             # => [<bar/>, "baz"]
++  target = ele[1]          # => "baz"
++  ele.delete(target)       # => "baz"
++  ele.children             # => [<bar/>]
++  target = ele[0]          # => <baz/>
++  ele.delete(target)       # => <baz/>
++  ele.children             # => []
++
++Delete a child at a specific index with inherited method REXML::Parent#delete_at:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.children             # => [<bar/>, "baz"]
++  ele.delete_at(1)
++  ele.children             # => [<bar/>]
++  ele.delete_at(0)
++  ele.children             # => []
++
++Delete all children meeting a specified criterion with inherited method
++REXML::Parent#delete_if:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children             # => [<bar/>, "baz", <bat/>, "bam"]
++  ele.delete_if {|child| child.instance_of?(Text) }
++  ele.children # => [<bar/>, <bat/>]
++
++Delete an element at a specific 1-based index with method REXML::Element#delete_element:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children             # => [<bar/>, "baz", <bat/>, "bam"]
++  ele.delete_element(2)    # => <bat/>
++  ele.children             # => [<bar/>, "baz", "bam"]
++  ele.delete_element(1)    # => <bar/>
++  ele.children             # => ["baz", "bam"]
++
++Delete a specific element with the same method:
++
++  ele = Element.new('foo')   # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children               # => [<bar/>, "baz", <bat/>, "bam"]
++  target = ele.elements[2]   # => <bat/>
++  ele.delete_element(target) # => <bat/>
++  ele.children               # => [<bar/>, "baz", "bam"]
++
++Delete an element matching an xpath using the same method:
++
++  ele = Element.new('foo')    # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children                # => [<bar/>, "baz", <bat/>, "bam"]
++  ele.delete_element('./bat') # => <bat/>
++  ele.children                # => [<bar/>, "baz", "bam"]
++  ele.delete_element('./bar') # => <bar/>
++  ele.children                # => ["baz", "bam"]
++
++Delete an attribute by name with method REXML::Element#delete_attribute:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_attributes({'bar' => 'baz', 'bam' => 'bat'})
++  ele.attributes           # => {"bar"=>bar='baz', "bam"=>bam='bat'}
++  ele.delete_attribute('bam')
++  ele.attributes           # => {"bar"=>bar='baz'}
++
++Delete a namespace with method REXML::Element#delete_namespace:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_namespace('bar')
++  ele.add_namespace('baz', 'bat')
++  ele.namespaces           # => {"xmlns"=>"bar", "baz"=>"bat"}
++  ele.delete_namespace('xmlns')
++  ele.namespaces           # => {} # => {"baz"=>"bat"}
++  ele.delete_namespace('baz')
++  ele.namespaces # => {}   # => {}
++
++Remove an element from its parent with inherited method REXML::Child#remove:
++
++  ele = Element.new('foo')    # => <foo/>
++  parent = Element.new('bar') # => <bar/>
++  parent.add_element(ele)     # => <foo/>
++  parent.children.size        # => 1
++  ele.remove                  # => <foo/>
++  parent.children.size        # => 0
++
++==== Replacing Nodes
++
++Replace the node at a given 0-based index with inherited method REXML::Parent#[]=:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children             # => [<bar/>, "baz", <bat/>, "bam"]
++  ele[2] = Text.new('bad') # => "bad"
++  ele.children             # => [<bar/>, "baz", "bad", "bam"]
++
++Replace a given node with another node with inherited method REXML::Parent#replace_child:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children             # => [<bar/>, "baz", <bat/>, "bam"]
++  target = ele[2]          # => <bat/>
++  ele.replace_child(target, Text.new('bah'))
++  ele.children             # => [<bar/>, "baz", "bah", "bam"]
++
++Replace +self+ with a given node with inherited method REXML::Child#replace_with:
++
++  ele = Element.new('foo') # => <foo/>
++  ele.add_element('bar')
++  ele.add_text('baz')
++  ele.add_element('bat')
++  ele.add_text('bam')
++  ele.children             # => [<bar/>, "baz", <bat/>, "bam"]
++  target = ele[2]          # => <bat/>
++  target.replace_with(Text.new('bah'))
++  ele.children             # => [<bar/>, "baz", "bah", "bam"]
++
++=== Cloning
++
++Create a shallow clone of an element with method REXML::Element#clone.
++The clone contains the name and attributes, but not the parent or children:
++
++  ele = Element.new('foo')
++  ele.add_attributes({'bar' => 0, 'baz' => 1})
++  ele.clone # => <foo bar='0' baz='1'/>
++
++Create a shallow clone of a document with method REXML::Document#clone.
++The XML declaration is copied; the document type and root element are not cloned:
++
++  my_xml = '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE foo><root/>'
++  my_doc = Document.new(my_xml)
++  clone_doc = my_doc.clone
++
++  my_doc.xml_decl         # => <?xml ... ?>
++  clone_doc.xml_decl      # => <?xml ... ?>
++
++  my_doc.doctype.to_s     # => "<?xml version='1.0' encoding='UTF-8'?>"
++  clone_doc.doctype.to_s  # => ""
++
++  my_doc.root             # => <root/>
++  clone_doc.root          # => nil
++
++Create a deep clone of an element with inherited method REXML::Parent#deep_clone.
++All nodes and attributes are copied:
++
++  doc.to_s.size   # => 825
++  clone  = doc.deep_clone
++  clone.to_s.size # => 825
++
++== Writing the Document
++
++Write a document to an \IO stream (defaults to <tt>$stdout</tt>)
++with method REXML::Document#write:
++
++  doc.write
++
++Output:
++
++  <?xml version='1.0' encoding='UTF-8'?>
++  <bookstore>
++
++  <book category='cooking'>
++    <title lang='en'>Everyday Italian</title>
++    <author>Giada De Laurentiis</author>
++    <year>2005</year>
++    <price>30.00</price>
++  </book>
++
++  <book category='children'>
++    <title lang='en'>Harry Potter</title>
++    <author>J K. Rowling</author>
++    <year>2005</year>
++    <price>29.99</price>
++  </book>
++
++  <book category='web'>
++    <title lang='en'>XQuery Kick Start</title>
++    <author>James McGovern</author>
++    <author>Per Bothner</author>
++    <author>Kurt Cagle</author>
++    <author>James Linn</author>
++    <author>Vaidyanathan Nagarajan</author>
++    <year>2003</year>
++    <price>49.99</price>
++  </book>
++
++  <book category='web' cover='paperback'>
++    <title lang='en'>Learning XML</title>
++    <author>Erik T. Ray</author>
++    <year>2003</year>
++    <price>39.95</price>
++  </book>
++
++  </bookstore>
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml.rb b/.bundle/gems/rexml-3.3.9/lib/rexml.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/attlistdecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/attlistdecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/attlistdecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/attlistdecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/attribute.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/attribute.rb
+similarity index 91%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/attribute.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/attribute.rb
+index 8933a01..fe48745 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/attribute.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/attribute.rb
+@@ -1,4 +1,4 @@
+-# frozen_string_literal: false
++# frozen_string_literal: true
+ require_relative "namespace"
+ require_relative 'text'
+ 
+@@ -13,9 +13,6 @@ module REXML
+ 
+     # The element to which this attribute belongs
+     attr_reader :element
+-    # The normalized value of this attribute.  That is, the attribute with
+-    # entities intact.
+-    attr_writer :normalized
+     PATTERN = /\s*(#{NAME_STR})\s*=\s*(["'])(.*?)\2/um
+ 
+     NEEDS_A_SECOND_CHECK = /(<|&((#{Entity::NAME});|(#0*((?:\d+)|(?:x[a-fA-F0-9]+)));)?)/um
+@@ -122,10 +119,13 @@ module REXML
+     #  b = Attribute.new( "ns:x", "y" )
+     #  b.to_string     # -> "ns:x='y'"
+     def to_string
++      value = to_s
+       if @element and @element.context and @element.context[:attribute_quote] == :quote
+-        %Q^#@expanded_name="#{to_s().gsub(/"/, '&quot;')}"^
++        value = value.gsub('"', '&quot;') if value.include?('"')
++        %Q^#@expanded_name="#{value}"^
+       else
+-        "#@expanded_name='#{to_s().gsub(/'/, '&apos;')}'"
++        value = value.gsub("'", '&apos;') if value.include?("'")
++        "#@expanded_name='#{value}'"
+       end
+     end
+ 
+@@ -141,7 +141,6 @@ module REXML
+       return @normalized if @normalized
+ 
+       @normalized = Text::normalize( @unnormalized, doctype )
+-      @unnormalized = nil
+       @normalized
+     end
+ 
+@@ -149,9 +148,16 @@ module REXML
+     # have been expanded to their values
+     def value
+       return @unnormalized if @unnormalized
+-      @unnormalized = Text::unnormalize( @normalized, doctype )
+-      @normalized = nil
+-      @unnormalized
++
++      @unnormalized = Text::unnormalize(@normalized, doctype,
++                                        entity_expansion_text_limit: @element&.document&.entity_expansion_text_limit)
++    end
++
++    # The normalized value of this attribute.  That is, the attribute with
++    # entities intact.
++    def normalized=(new_normalized)
++      @normalized = new_normalized
++      @unnormalized = nil
+     end
+ 
+     # Returns a copy of this attribute
+@@ -190,7 +196,7 @@ module REXML
+     end
+ 
+     def inspect
+-      rv = ""
++      rv = +""
+       write( rv )
+       rv
+     end
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/cdata.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/cdata.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/cdata.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/cdata.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/child.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/child.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/child.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/child.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/comment.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/comment.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/comment.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/comment.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/doctype.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/doctype.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/document.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/document.rb
+similarity index 98%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/document.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/document.rb
+index 2edeb98..d1747dd 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/document.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/document.rb
+@@ -69,7 +69,7 @@ module REXML
+     #   d.to_s # => "<root><foo>Foo</foo><bar>Bar</bar></root>"
+     #
+     # When argument +document+ is given, it must be an existing
+-    # document object, whose context and attributes (but not chidren)
++    # document object, whose context and attributes (but not children)
+     # are cloned into the new document:
+     #
+     #   d = REXML::Document.new(xml_string)
+@@ -91,6 +91,8 @@ module REXML
+     #
+     def initialize( source = nil, context = {} )
+       @entity_expansion_count = 0
++      @entity_expansion_limit = Security.entity_expansion_limit
++      @entity_expansion_text_limit = Security.entity_expansion_text_limit
+       super()
+       @context = context
+       return if source.nil?
+@@ -431,10 +433,12 @@ module REXML
+     end
+ 
+     attr_reader :entity_expansion_count
++    attr_writer :entity_expansion_limit
++    attr_accessor :entity_expansion_text_limit
+ 
+     def record_entity_expansion
+       @entity_expansion_count += 1
+-      if @entity_expansion_count > Security.entity_expansion_limit
++      if @entity_expansion_count > @entity_expansion_limit
+         raise "number of entity expansions exceeded, processing aborted."
+       end
+     end
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/dtd/attlistdecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/dtd/attlistdecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/dtd/attlistdecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/dtd/attlistdecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/dtd/dtd.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/dtd/dtd.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/dtd/dtd.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/dtd/dtd.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/dtd/elementdecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/dtd/elementdecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/dtd/elementdecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/dtd/elementdecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/dtd/entitydecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/dtd/entitydecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/dtd/entitydecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/dtd/entitydecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/dtd/notationdecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/dtd/notationdecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/dtd/notationdecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/dtd/notationdecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/element.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/element.rb
+similarity index 98%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/element.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/element.rb
+index 4c21dbd..4e3a60b 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/element.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/element.rb
+@@ -7,14 +7,6 @@ require_relative "xpath"
+ require_relative "parseexception"
+ 
+ module REXML
+-  # An implementation note about namespaces:
+-  # As we parse, when we find namespaces we put them in a hash and assign
+-  # them a unique ID.  We then convert the namespace prefix for the node
+-  # to the unique ID.  This makes namespace lookup much faster for the
+-  # cost of extra memory use.  We save the namespace prefix for the
+-  # context node and convert it back when we write it.
+-  @@namespaces = {}
+-
+   # An \REXML::Element object represents an XML element.
+   #
+   # An element:
+@@ -449,9 +441,14 @@ module REXML
+     # Related: #root_node, #document.
+     #
+     def root
+-      return elements[1] if self.kind_of? Document
+-      return self if parent.kind_of? Document or parent.nil?
+-      return parent.root
++      target = self
++      while target
++        return target.elements[1] if target.kind_of? Document
++        parent = target.parent
++        return target if parent.kind_of? Document or parent.nil?
++        target = parent
++      end
++      nil
+     end
+ 
+     # :call-seq:
+@@ -627,8 +624,12 @@ module REXML
+       else
+         prefix = "xmlns:#{prefix}" unless prefix[0,5] == 'xmlns'
+       end
+-      ns = attributes[ prefix ]
+-      ns = parent.namespace(prefix) if ns.nil? and parent
++      ns = nil
++      target = self
++      while ns.nil? and target
++        ns = target.attributes[prefix]
++        target = target.parent
++      end
+       ns = '' if ns.nil? and prefix == 'xmlns'
+       return ns
+     end
+@@ -989,7 +990,7 @@ module REXML
+     # :call-seq:
+     #   has_text? -> true or false
+     #
+-    # Returns +true if the element has one or more text noded,
++    # Returns +true+ if the element has one or more text noded,
+     # +false+ otherwise:
+     #
+     #   d = REXML::Document.new '<a><b/>text<c/></a>'
+@@ -1006,7 +1007,7 @@ module REXML
+     #   text(xpath = nil) -> text_string or nil
+     #
+     # Returns the text string from the first text node child
+-    # in a specified element, if it exists, # +nil+ otherwise.
++    # in a specified element, if it exists, +nil+ otherwise.
+     #
+     # With no argument, returns the text from the first text node in +self+:
+     #
+@@ -1014,7 +1015,7 @@ module REXML
+     #   d.root.text.class # => String
+     #   d.root.text       # => "some text "
+     #
+-    # With argument +xpath+, returns text from the the first text node
++    # With argument +xpath+, returns text from the first text node
+     # in the element that matches +xpath+:
+     #
+     #   d.root.text(1) # => "this is bold!"
+@@ -1284,16 +1285,11 @@ module REXML
+     #   document.root.attribute("x", "a") # => a:x='a:x'
+     #
+     def attribute( name, namespace=nil )
+-      prefix = nil
+-      if namespaces.respond_to? :key
+-        prefix = namespaces.key(namespace) if namespace
+-      else
+-        prefix = namespaces.index(namespace) if namespace
+-      end
++      prefix = namespaces.key(namespace) if namespace
+       prefix = nil if prefix == 'xmlns'
+ 
+       ret_val =
+-        attributes.get_attribute( "#{prefix ? prefix + ':' : ''}#{name}" )
++        attributes.get_attribute( prefix ? "#{prefix}:#{name}" : name )
+ 
+       return ret_val unless ret_val.nil?
+       return nil if prefix.nil?
+@@ -2388,17 +2384,6 @@ module REXML
+       elsif old_attr.kind_of? Hash
+         old_attr[value.prefix] = value
+       elsif old_attr.prefix != value.prefix
+-        # Check for conflicting namespaces
+-        if value.prefix != "xmlns" and old_attr.prefix != "xmlns"
+-          old_namespace = old_attr.namespace
+-          new_namespace = value.namespace
+-          if old_namespace == new_namespace
+-            raise ParseException.new(
+-                    "Namespace conflict in adding attribute \"#{value.name}\": "+
+-                    "Prefix \"#{old_attr.prefix}\" = \"#{old_namespace}\" and "+
+-                    "prefix \"#{value.prefix}\" = \"#{new_namespace}\"")
+-          end
+-        end
+         store value.name, {old_attr.prefix => old_attr,
+                            value.prefix    => value}
+       else
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/encoding.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/encoding.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/encoding.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/encoding.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/entity.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+similarity index 75%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/entity.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+index 89a9e84..1ba5a7b 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/entity.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+@@ -12,6 +12,7 @@ module REXML
+     EXTERNALID = "(?:(?:(SYSTEM)\\s+#{SYSTEMLITERAL})|(?:(PUBLIC)\\s+#{PUBIDLITERAL}\\s+#{SYSTEMLITERAL}))"
+     NDATADECL = "\\s+NDATA\\s+#{NAME}"
+     PEREFERENCE = "%#{NAME};"
++    PEREFERENCE_RE = /#{PEREFERENCE}/um
+     ENTITYVALUE = %Q{((?:"(?:[^%&"]|#{PEREFERENCE}|#{REFERENCE})*")|(?:'([^%&']|#{PEREFERENCE}|#{REFERENCE})*'))}
+     PEDEF = "(?:#{ENTITYVALUE}|#{EXTERNALID})"
+     ENTITYDEF = "(?:#{ENTITYVALUE}|(?:#{EXTERNALID}(#{NDATADECL})?))"
+@@ -19,7 +20,7 @@ module REXML
+     GEDECL = "<!ENTITY\\s+#{NAME}\\s+#{ENTITYDEF}\\s*>"
+     ENTITYDECL = /\s*(?:#{GEDECL})|(?:#{PEDECL})/um
+ 
+-    attr_reader :name, :external, :ref, :ndata, :pubid
++    attr_reader :name, :external, :ref, :ndata, :pubid, :value
+ 
+     # Create a new entity.  Simple entities can be constructed by passing a
+     # name, value to the constructor; this creates a generic, plain entity
+@@ -68,14 +69,14 @@ module REXML
+     end
+ 
+     # Evaluates to the unnormalized value of this entity; that is, replacing
+-    # all entities -- both %ent; and &ent; entities.  This differs from
+-    # +value()+ in that +value+ only replaces %ent; entities.
++    # &ent; entities.
+     def unnormalized
+-      document.record_entity_expansion unless document.nil?
+-      v = value()
+-      return nil if v.nil?
+-      @unnormalized = Text::unnormalize(v, parent)
+-      @unnormalized
++      document&.record_entity_expansion
++
++      return nil if @value.nil?
++
++      @unnormalized = Text::unnormalize(@value, parent,
++                                        entity_expansion_text_limit: document&.entity_expansion_text_limit)
+     end
+ 
+     #once :unnormalized
+@@ -121,36 +122,6 @@ module REXML
+       write rv
+       rv
+     end
+-
+-    PEREFERENCE_RE = /#{PEREFERENCE}/um
+-    # Returns the value of this entity.  At the moment, only internal entities
+-    # are processed.  If the value contains internal references (IE,
+-    # %blah;), those are replaced with their values.  IE, if the doctype
+-    # contains:
+-    #  <!ENTITY % foo "bar">
+-    #  <!ENTITY yada "nanoo %foo; nanoo>
+-    # then:
+-    #  doctype.entity('yada').value   #-> "nanoo bar nanoo"
+-    def value
+-      if @value
+-        matches = @value.scan(PEREFERENCE_RE)
+-        rv = @value.clone
+-        if @parent
+-          sum = 0
+-          matches.each do |entity_reference|
+-            entity_value = @parent.entity( entity_reference[0] )
+-            if sum + entity_value.bytesize > Security.entity_expansion_text_limit
+-              raise "entity expansion has grown too large"
+-            else
+-              sum += entity_value.bytesize
+-            end
+-            rv.gsub!( /%#{entity_reference.join};/um, entity_value )
+-          end
+-        end
+-        return rv
+-      end
+-      nil
+-    end
+   end
+ 
+   # This is a set of entity constants -- the ones defined in the XML
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/formatters/default.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/formatters/default.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/formatters/default.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/formatters/default.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/formatters/pretty.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/formatters/pretty.rb
+similarity index 97%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/formatters/pretty.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/formatters/pretty.rb
+index 562ef94..a838d83 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/formatters/pretty.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/formatters/pretty.rb
+@@ -1,4 +1,4 @@
+-# frozen_string_literal: false
++# frozen_string_literal: true
+ require_relative 'default'
+ 
+ module REXML
+@@ -58,7 +58,7 @@ module REXML
+           skip = false
+           if compact
+             if node.children.inject(true) {|s,c| s & c.kind_of?(Text)}
+-              string = ""
++              string = +""
+               old_level = @level
+               @level = 0
+               node.children.each { |child| write( child, string ) }
+@@ -111,7 +111,7 @@ module REXML
+         # itself, then we don't need a carriage return... which makes this
+         # logic more complex.
+         node.children.each { |child|
+-          next if child == node.children[-1] and child.instance_of?(Text)
++          next if child.instance_of?(Text)
+           unless child == node.children[0] or child.instance_of?(Text) or
+             (child == node.children[1] and !node.children[0].writethis)
+             output << "\n"
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/formatters/transitive.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/formatters/transitive.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/formatters/transitive.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/formatters/transitive.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/functions.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/functions.rb
+similarity index 99%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/functions.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/functions.rb
+index 77926bf..4c11461 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/functions.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/functions.rb
+@@ -262,11 +262,10 @@ module REXML
+       string(string).length
+     end
+ 
+-    # UNTESTED
+     def Functions::normalize_space( string=nil )
+       string = string(@@context[:node]) if string.nil?
+       if string.kind_of? Array
+-        string.collect{|x| string.to_s.strip.gsub(/\s+/um, ' ') if string}
++        string.collect{|x| x.to_s.strip.gsub(/\s+/um, ' ') if x}
+       else
+         string.to_s.strip.gsub(/\s+/um, ' ')
+       end
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/instruction.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/instruction.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/instruction.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/instruction.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/light/node.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/light/node.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/light/node.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/light/node.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/namespace.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/namespace.rb
+similarity index 84%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/namespace.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/namespace.rb
+index 924edf9..2e67252 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/namespace.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/namespace.rb
+@@ -1,4 +1,4 @@
+-# frozen_string_literal: false
++# frozen_string_literal: true
+ 
+ require_relative 'xmltokens'
+ 
+@@ -10,13 +10,17 @@ module REXML
+     # The expanded name of the object, valid if name is set
+     attr_accessor :prefix
+     include XMLTokens
++    NAME_WITHOUT_NAMESPACE = /\A#{NCNAME_STR}\z/
+     NAMESPLIT = /^(?:(#{NCNAME_STR}):)?(#{NCNAME_STR})/u
+ 
+     # Sets the name and the expanded name
+     def name=( name )
+       @expanded_name = name
+-      case name
+-      when NAMESPLIT
++      if name.match?(NAME_WITHOUT_NAMESPACE)
++        @prefix = ""
++        @namespace = ""
++        @name = name
++      elsif name =~ NAMESPLIT
+         if $1
+           @prefix = $1
+         else
+@@ -24,7 +28,7 @@ module REXML
+           @namespace = ""
+         end
+         @name = $2
+-      when ""
++      elsif name == ""
+         @prefix = nil
+         @namespace = nil
+         @name = nil
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/node.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/node.rb
+similarity index 87%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/node.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/node.rb
+index 081caba..c771db7 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/node.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/node.rb
+@@ -52,10 +52,14 @@ module REXML
+ 
+     # Visit all subnodes of +self+ recursively
+     def each_recursive(&block) # :yields: node
+-      self.elements.each {|node|
+-        block.call(node)
+-        node.each_recursive(&block)
+-      }
++      stack = []
++      each { |child| stack.unshift child if child.node_type == :element }
++      until stack.empty?
++        child = stack.pop
++        yield child
++        n = stack.size
++        child.each { |grandchild| stack.insert n, grandchild if grandchild.node_type == :element }
++      end
+     end
+ 
+     # Find (and return) first subnode (recursively) for which the block
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/output.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/output.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/output.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/output.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parent.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parent.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parent.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parent.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parseexception.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parseexception.rb
+similarity index 96%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parseexception.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parseexception.rb
+index 7b16cd1..e57d05f 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parseexception.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parseexception.rb
+@@ -29,6 +29,7 @@ module REXML
+         err << "\nLine: #{line}\n"
+         err << "Position: #{position}\n"
+         err << "Last 80 unconsumed characters:\n"
++        err.force_encoding("ASCII-8BIT")
+         err << @source.buffer[0..80].force_encoding("ASCII-8BIT").gsub(/\n/, ' ')
+       end
+ 
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+similarity index 46%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/baseparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 305b120..b4547ba 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -1,12 +1,40 @@
+-# frozen_string_literal: false
++# frozen_string_literal: true
+ require_relative '../parseexception'
+ require_relative '../undefinednamespaceexception'
++require_relative '../security'
+ require_relative '../source'
+ require 'set'
+ require "strscan"
+ 
+ module REXML
+   module Parsers
++    unless [].respond_to?(:tally)
++      module EnumerableTally
++        refine Enumerable do
++          def tally
++            counts = {}
++            each do |item|
++              counts[item] ||= 0
++              counts[item] += 1
++            end
++            counts
++          end
++        end
++      end
++      using EnumerableTally
++    end
++
++    if StringScanner::Version < "3.0.8"
++      module StringScannerCaptures
++        refine StringScanner do
++          def captures
++            values_at(*(1...size))
++          end
++        end
++      end
++      using StringScannerCaptures
++    end
++
+     # = Using the Pull Parser
+     # <em>This API is experimental, and subject to change.</em>
+     #  parser = PullParser.new( "<a>text<b att='val'/>txet</a>" )
+@@ -96,7 +124,7 @@ module REXML
+       ENTITYDEF = "(?:#{ENTITYVALUE}|(?:#{EXTERNALID}(#{NDATADECL})?))"
+       PEDECL = "<!ENTITY\\s+(%)\\s+#{NAME}\\s+#{PEDEF}\\s*>"
+       GEDECL = "<!ENTITY\\s+#{NAME}\\s+#{ENTITYDEF}\\s*>"
+-      ENTITYDECL = /\s*(?:#{GEDECL})|(?:#{PEDECL})/um
++      ENTITYDECL = /\s*(?:#{GEDECL})|\s*(?:#{PEDECL})/um
+ 
+       NOTATIONDECL_START = /\A\s*<!NOTATION/um
+       EXTERNAL_ID_PUBLIC = /\A\s*PUBLIC\s+#{PUBIDLITERAL}\s+#{SYSTEMLITERAL}\s*/um
+@@ -112,9 +140,34 @@ module REXML
+         "apos" => [/&apos;/, "&apos;", "'", /'/]
+       }
+ 
++      module Private
++        PEREFERENCE_PATTERN = /#{PEREFERENCE}/um
++        TAG_PATTERN = /((?>#{QNAME_STR}))\s*/um
++        CLOSE_PATTERN = /(#{QNAME_STR})\s*>/um
++        ATTLISTDECL_END = /\s+#{NAME}(?:#{ATTDEF})*\s*>/um
++        NAME_PATTERN = /#{NAME}/um
++        GEDECL_PATTERN = "\\s+#{NAME}\\s+#{ENTITYDEF}\\s*>"
++        PEDECL_PATTERN = "\\s+(%)\\s+#{NAME}\\s+#{PEDEF}\\s*>"
++        ENTITYDECL_PATTERN = /(?:#{GEDECL_PATTERN})|(?:#{PEDECL_PATTERN})/um
++        CARRIAGE_RETURN_NEWLINE_PATTERN = /\r\n?/
++        CHARACTER_REFERENCES = /&#((?:\d+)|(?:x[a-fA-F0-9]+));/
++        DEFAULT_ENTITIES_PATTERNS = {}
++        default_entities = ['gt', 'lt', 'quot', 'apos', 'amp']
++        default_entities.each do |term|
++          DEFAULT_ENTITIES_PATTERNS[term] = /&#{term};/
++        end
++        XML_PREFIXED_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
++      end
++      private_constant :Private
++
+       def initialize( source )
+         self.stream = source
+         @listeners = []
++        @prefixes = Set.new
++        @entity_expansion_count = 0
++        @entity_expansion_limit = Security.entity_expansion_limit
++        @entity_expansion_text_limit = Security.entity_expansion_text_limit
++        @source.ensure_buffer
+       end
+ 
+       def add_listener( listener )
+@@ -122,15 +175,20 @@ module REXML
+       end
+ 
+       attr_reader :source
++      attr_reader :entity_expansion_count
++      attr_writer :entity_expansion_limit
++      attr_writer :entity_expansion_text_limit
+ 
+       def stream=( source )
+         @source = SourceFactory.create_from( source )
+         @closed = nil
++        @have_root = false
+         @document_status = nil
+         @tags = []
+         @stack = []
+         @entities = []
+-        @nsstack = []
++        @namespaces = {"xml" => Private::XML_PREFIXED_NAMESPACE}
++        @namespaces_restore_stack = []
+       end
+ 
+       def position
+@@ -180,6 +238,8 @@ module REXML
+ 
+       # Returns the next event.  This is a +PullEvent+ object.
+       def pull
++        @source.drop_parsed_content
++
+         pull_event.tap do |event|
+           @listeners.each do |listener|
+             listener.receive event
+@@ -192,236 +252,274 @@ module REXML
+           x, @closed = @closed, nil
+           return [ :end_element, x ]
+         end
+-        return [ :end_document ] if empty?
++        if empty?
++          if @document_status == :in_doctype
++            raise ParseException.new("Malformed DOCTYPE: unclosed", @source)
++          end
++          unless @tags.empty?
++            path = "/" + @tags.join("/")
++            raise ParseException.new("Missing end tag for '#{path}'", @source)
++          end
++          return [ :end_document ]
++        end
+         return @stack.shift if @stack.size > 0
+         #STDERR.puts @source.encoding
+         #STDERR.puts "BUFFER = #{@source.buffer.inspect}"
++
++        @source.ensure_buffer
+         if @document_status == nil
+-          word = @source.match( /\A((?:\s+)|(?:<[^>]*>))/um )
+-          word = word[1] unless word.nil?
+-          #STDERR.puts "WORD = #{word.inspect}"
+-          case word
+-          when COMMENT_START
+-            return [ :comment, @source.match( COMMENT_PATTERN, true )[1] ]
+-          when XMLDECL_START
+-            #STDERR.puts "XMLDECL"
+-            results = @source.match( XMLDECL_PATTERN, true )[1]
+-            version = VERSION.match( results )
+-            version = version[1] unless version.nil?
+-            encoding = ENCODING.match(results)
+-            encoding = encoding[1] unless encoding.nil?
+-            if need_source_encoding_update?(encoding)
+-              @source.encoding = encoding
+-            end
+-            if encoding.nil? and /\AUTF-16(?:BE|LE)\z/i =~ @source.encoding
+-              encoding = "UTF-16"
+-            end
+-            standalone = STANDALONE.match(results)
+-            standalone = standalone[1] unless standalone.nil?
+-            return [ :xmldecl, version, encoding, standalone ]
+-          when INSTRUCTION_START
++          start_position = @source.position
++          if @source.match("<?", true)
+             return process_instruction
+-          when DOCTYPE_START
+-            base_error_message = "Malformed DOCTYPE"
+-            @source.match(DOCTYPE_START, true)
+-            @nsstack.unshift(curr_ns=Set.new)
+-            name = parse_name(base_error_message)
+-            if @source.match(/\A\s*\[/um, true)
+-              id = [nil, nil, nil]
+-              @document_status = :in_doctype
+-            elsif @source.match(/\A\s*>/um, true)
+-              id = [nil, nil, nil]
+-              @document_status = :after_doctype
+-            else
+-              id = parse_id(base_error_message,
+-                            accept_external_id: true,
+-                            accept_public_id: false)
+-              if id[0] == "SYSTEM"
+-                # For backward compatibility
+-                id[1], id[2] = id[2], nil
++          elsif @source.match("<!", true)
++            if @source.match("--", true)
++              md = @source.match(/(.*?)-->/um, true)
++              if md.nil?
++                raise REXML::ParseException.new("Unclosed comment", @source)
+               end
+-              if @source.match(/\A\s*\[/um, true)
++              if /--|-\z/.match?(md[1])
++                raise REXML::ParseException.new("Malformed comment", @source)
++              end
++              return [ :comment, md[1] ]
++            elsif @source.match("DOCTYPE", true)
++              base_error_message = "Malformed DOCTYPE"
++              unless @source.match(/\s+/um, true)
++                if @source.match(">")
++                  message = "#{base_error_message}: name is missing"
++                else
++                  message = "#{base_error_message}: invalid name"
++                end
++                @source.position = start_position
++                raise REXML::ParseException.new(message, @source)
++              end
++              name = parse_name(base_error_message)
++              if @source.match(/\s*\[/um, true)
++                id = [nil, nil, nil]
+                 @document_status = :in_doctype
+-              elsif @source.match(/\A\s*>/um, true)
++              elsif @source.match(/\s*>/um, true)
++                id = [nil, nil, nil]
+                 @document_status = :after_doctype
++                @source.ensure_buffer
+               else
+-                message = "#{base_error_message}: garbage after external ID"
+-                raise REXML::ParseException.new(message, @source)
++                id = parse_id(base_error_message,
++                              accept_external_id: true,
++                              accept_public_id: false)
++                if id[0] == "SYSTEM"
++                  # For backward compatibility
++                  id[1], id[2] = id[2], nil
++                end
++                if @source.match(/\s*\[/um, true)
++                  @document_status = :in_doctype
++                elsif @source.match(/\s*>/um, true)
++                  @document_status = :after_doctype
++                  @source.ensure_buffer
++                else
++                  message = "#{base_error_message}: garbage after external ID"
++                  raise REXML::ParseException.new(message, @source)
++                end
+               end
+-            end
+-            args = [:start_doctype, name, *id]
+-            if @document_status == :after_doctype
+-              @source.match(/\A\s*/um, true)
+-              @stack << [ :end_doctype ]
+-            end
+-            return args
+-          when /\A\s+/
+-          else
+-            @document_status = :after_doctype
+-            if @source.encoding == "UTF-8"
+-              @source.buffer.force_encoding(::Encoding::UTF_8)
++              args = [:start_doctype, name, *id]
++              if @document_status == :after_doctype
++                @source.match(/\s*/um, true)
++                @stack << [ :end_doctype ]
++              end
++              return args
++            else
++              message = "Invalid XML"
++              raise REXML::ParseException.new(message, @source)
+             end
+           end
+         end
+         if @document_status == :in_doctype
+-          md = @source.match(/\A\s*(.*?>)/um)
+-          case md[1]
+-          when SYSTEMENTITY
+-            match = @source.match( SYSTEMENTITY, true )[1]
+-            return [ :externalentity, match ]
+-
+-          when ELEMENTDECL_START
+-            return [ :elementdecl, @source.match( ELEMENTDECL_PATTERN, true )[1] ]
+-
+-          when ENTITY_START
+-            match = @source.match( ENTITYDECL, true ).to_a.compact
+-            match[0] = :entitydecl
+-            ref = false
+-            if match[1] == '%'
+-              ref = true
+-              match.delete_at 1
+-            end
+-            # Now we have to sort out what kind of entity reference this is
+-            if match[2] == 'SYSTEM'
+-              # External reference
+-              match[3] = match[3][1..-2] # PUBID
+-              match.delete_at(4) if match.size > 4 # Chop out NDATA decl
+-              # match is [ :entity, name, SYSTEM, pubid(, ndata)? ]
+-            elsif match[2] == 'PUBLIC'
+-              # External reference
+-              match[3] = match[3][1..-2] # PUBID
+-              match[4] = match[4][1..-2] # HREF
+-              match.delete_at(5) if match.size > 5 # Chop out NDATA decl
+-              # match is [ :entity, name, PUBLIC, pubid, href(, ndata)? ]
+-            else
+-              match[2] = match[2][1..-2]
+-              match.pop if match.size == 4
+-              # match is [ :entity, name, value ]
+-            end
+-            match << '%' if ref
+-            return match
+-          when ATTLISTDECL_START
+-            md = @source.match( ATTLISTDECL_PATTERN, true )
+-            raise REXML::ParseException.new( "Bad ATTLIST declaration!", @source ) if md.nil?
+-            element = md[1]
+-            contents = md[0]
+-
+-            pairs = {}
+-            values = md[0].scan( ATTDEF_RE )
+-            values.each do |attdef|
+-              unless attdef[3] == "#IMPLIED"
+-                attdef.compact!
+-                val = attdef[3]
+-                val = attdef[4] if val == "#FIXED "
+-                pairs[attdef[0]] = val
+-                if attdef[0] =~ /^xmlns:(.*)/
+-                  @nsstack[0] << $1
+-                end
++          @source.match(/\s*/um, true) # skip spaces
++          start_position = @source.position
++          if @source.match("<!", true)
++            if @source.match("ELEMENT", true)
++              md = @source.match(/(.*?)>/um, true)
++              raise REXML::ParseException.new( "Bad ELEMENT declaration!", @source ) if md.nil?
++              return [ :elementdecl, "<!ELEMENT" + md[1] ]
++            elsif @source.match("ENTITY", true)
++              match_data = @source.match(Private::ENTITYDECL_PATTERN, true)
++              unless match_data
++                raise REXML::ParseException.new("Malformed entity declaration", @source)
+               end
+-            end
+-            return [ :attlistdecl, element, pairs, contents ]
+-          when NOTATIONDECL_START
+-            base_error_message = "Malformed notation declaration"
+-            unless @source.match(/\A\s*<!NOTATION\s+/um, true)
+-              if @source.match(/\A\s*<!NOTATION\s*>/um)
+-                message = "#{base_error_message}: name is missing"
++              match = [:entitydecl, *match_data.captures.compact]
++              ref = false
++              if match[1] == '%'
++                ref = true
++                match.delete_at 1
++              end
++              # Now we have to sort out what kind of entity reference this is
++              if match[2] == 'SYSTEM'
++                # External reference
++                match[3] = match[3][1..-2] # PUBID
++                match.delete_at(4) if match.size > 4 # Chop out NDATA decl
++                # match is [ :entity, name, SYSTEM, pubid(, ndata)? ]
++              elsif match[2] == 'PUBLIC'
++                # External reference
++                match[3] = match[3][1..-2] # PUBID
++                match[4] = match[4][1..-2] # HREF
++                match.delete_at(5) if match.size > 5 # Chop out NDATA decl
++                # match is [ :entity, name, PUBLIC, pubid, href(, ndata)? ]
++              elsif Private::PEREFERENCE_PATTERN.match?(match[2])
++                raise REXML::ParseException.new("Parameter entity references forbidden in internal subset: #{match[2]}", @source)
+               else
+-                message = "#{base_error_message}: invalid declaration name"
++                match[2] = match[2][1..-2]
++                match.pop if match.size == 4
++                # match is [ :entity, name, value ]
+               end
+-              raise REXML::ParseException.new(message, @source)
+-            end
+-            name = parse_name(base_error_message)
+-            id = parse_id(base_error_message,
+-                          accept_external_id: true,
+-                          accept_public_id: true)
+-            unless @source.match(/\A\s*>/um, true)
+-              message = "#{base_error_message}: garbage before end >"
+-              raise REXML::ParseException.new(message, @source)
++              match << '%' if ref
++              return match
++            elsif @source.match("ATTLIST", true)
++              md = @source.match(Private::ATTLISTDECL_END, true)
++              raise REXML::ParseException.new( "Bad ATTLIST declaration!", @source ) if md.nil?
++              element = md[1]
++              contents = md[0]
++
++              pairs = {}
++              values = md[0].strip.scan( ATTDEF_RE )
++              values.each do |attdef|
++                unless attdef[3] == "#IMPLIED"
++                  attdef.compact!
++                  val = attdef[3]
++                  val = attdef[4] if val == "#FIXED "
++                  pairs[attdef[0]] = val
++                  if attdef[0] =~ /^xmlns:(.*)/
++                    @namespaces[$1] = val
++                  end
++                end
++              end
++              return [ :attlistdecl, element, pairs, contents ]
++            elsif @source.match("NOTATION", true)
++              base_error_message = "Malformed notation declaration"
++              unless @source.match(/\s+/um, true)
++                if @source.match(">")
++                  message = "#{base_error_message}: name is missing"
++                else
++                  message = "#{base_error_message}: invalid name"
++                end
++                @source.position = start_position
++                raise REXML::ParseException.new(message, @source)
++              end
++              name = parse_name(base_error_message)
++              id = parse_id(base_error_message,
++                            accept_external_id: true,
++                            accept_public_id: true)
++              unless @source.match(/\s*>/um, true)
++                message = "#{base_error_message}: garbage before end >"
++                raise REXML::ParseException.new(message, @source)
++              end
++              return [:notationdecl, name, *id]
++            elsif md = @source.match(/--(.*?)-->/um, true)
++              case md[1]
++              when /--/, /-\z/
++                raise REXML::ParseException.new("Malformed comment", @source)
++              end
++              return [ :comment, md[1] ] if md
+             end
+-            return [:notationdecl, name, *id]
+-          when DOCTYPE_END
++          elsif match = @source.match(/(%.*?;)\s*/um, true)
++            return [ :externalentity, match[1] ]
++          elsif @source.match(/\]\s*>/um, true)
+             @document_status = :after_doctype
+-            @source.match( DOCTYPE_END, true )
+             return [ :end_doctype ]
+           end
++          if @document_status == :in_doctype
++            raise ParseException.new("Malformed DOCTYPE: invalid declaration", @source)
++          end
+         end
+         if @document_status == :after_doctype
+-          @source.match(/\A\s*/um, true)
++          @source.match(/\s*/um, true)
+         end
+         begin
+-          @source.read if @source.buffer.size<2
+-          if @source.buffer[0] == ?<
+-            if @source.buffer[1] == ?/
+-              @nsstack.shift
++          start_position = @source.position
++          if @source.match("<", true)
++            # :text's read_until may remain only "<" in buffer. In the
++            # case, buffer is empty here. So we need to fill buffer
++            # here explicitly.
++            @source.ensure_buffer
++            if @source.match("/", true)
++              @namespaces_restore_stack.pop
+               last_tag = @tags.pop
+-              md = @source.match( CLOSE_MATCH, true )
++              md = @source.match(Private::CLOSE_PATTERN, true)
+               if md and !last_tag
+                 message = "Unexpected top-level end tag (got '#{md[1]}')"
+                 raise REXML::ParseException.new(message, @source)
+               end
+               if md.nil? or last_tag != md[1]
+                 message = "Missing end tag for '#{last_tag}'"
+-                message << " (got '#{md[1]}')" if md
++                message += " (got '#{md[1]}')" if md
++                @source.position = start_position if md.nil?
+                 raise REXML::ParseException.new(message, @source)
+               end
+               return [ :end_element, last_tag ]
+-            elsif @source.buffer[1] == ?!
+-              md = @source.match(/\A(\s*[^>]*>)/um)
++            elsif @source.match("!", true)
++              md = @source.match(/([^>]*>)/um)
+               #STDERR.puts "SOURCE BUFFER = #{source.buffer}, #{source.buffer.size}"
+               raise REXML::ParseException.new("Malformed node", @source) unless md
+-              if md[0][2] == ?-
+-                md = @source.match( COMMENT_PATTERN, true )
++              if md[0][0] == ?-
++                md = @source.match(/--(.*?)-->/um, true)
+ 
+-                case md[1]
+-                when /--/, /-\z/
++                if md.nil? || /--|-\z/.match?(md[1])
+                   raise REXML::ParseException.new("Malformed comment", @source)
+                 end
+ 
+-                return [ :comment, md[1] ] if md
++                return [ :comment, md[1] ]
+               else
+-                md = @source.match( CDATA_PATTERN, true )
++                md = @source.match(/\[CDATA\[(.*?)\]\]>/um, true)
+                 return [ :cdata, md[1] ] if md
+               end
+               raise REXML::ParseException.new( "Declarations can only occur "+
+                 "in the doctype declaration.", @source)
+-            elsif @source.buffer[1] == ??
++            elsif @source.match("?", true)
+               return process_instruction
+             else
+               # Get the next tag
+-              md = @source.match(TAG_MATCH, true)
++              md = @source.match(Private::TAG_PATTERN, true)
+               unless md
++                @source.position = start_position
+                 raise REXML::ParseException.new("malformed XML: missing tag start", @source)
+               end
++              tag = md[1]
+               @document_status = :in_element
+-              prefixes = Set.new
+-              prefixes << md[2] if md[2]
+-              @nsstack.unshift(curr_ns=Set.new)
+-              attributes, closed = parse_attributes(prefixes, curr_ns)
++              @prefixes.clear
++              @prefixes << md[2] if md[2]
++              push_namespaces_restore
++              attributes, closed = parse_attributes(@prefixes)
+               # Verify that all of the prefixes have been defined
+-              for prefix in prefixes
+-                unless @nsstack.find{|k| k.member?(prefix)}
++              for prefix in @prefixes
++                unless @namespaces.key?(prefix)
+                   raise UndefinedNamespaceException.new(prefix,@source,self)
+                 end
+               end
+ 
+               if closed
+-                @closed = md[1]
+-                @nsstack.shift
++                @closed = tag
++                pop_namespaces_restore
+               else
+-                @tags.push( md[1] )
++                if @tags.empty? and @have_root
++                  raise ParseException.new("Malformed XML: Extra tag at the end of the document (got '<#{tag}')", @source)
++                end
++                @tags.push( tag )
+               end
+-              return [ :start_element, md[1], attributes ]
++              @have_root = true
++              return [ :start_element, tag, attributes ]
+             end
+           else
+-            md = @source.match( TEXT_PATTERN, true )
+-            if md[0].length == 0
+-              @source.match( /(\s+)/, true )
++            text = @source.read_until("<")
++            if text.chomp!("<")
++              @source.position -= "<".bytesize
++            end
++            if @tags.empty?
++              unless /\A\s*\z/.match?(text)
++                if @have_root
++                  raise ParseException.new("Malformed XML: Extra content at the end of the document (got '#{text}')", @source)
++                else
++                  raise ParseException.new("Malformed XML: Content at the start of the document (got '#{text}')", @source)
++                end
++              end
++              return pull_event if @have_root
+             end
+-            #STDERR.puts "GOT #{md[1].inspect}" unless md[0].length == 0
+-            #return [ :text, "" ] if md[0].length == 0
+-            # unnormalized = Text::unnormalize( md[1], self )
+-            # return PullEvent.new( :text, md[1], unnormalized )
+-            return [ :text, md[1] ]
++            return [ :text, text ]
+           end
+         rescue REXML::UndefinedNamespaceException
+           raise
+@@ -436,13 +534,13 @@ module REXML
+       private :pull_event
+ 
+       def entity( reference, entities )
+-        value = nil
+-        value = entities[ reference ] if entities
+-        if not value
+-          value = DEFAULT_ENTITIES[ reference ]
+-          value = value[2] if value
+-        end
+-        unnormalize( value, entities ) if value
++        return unless entities
++
++        value = entities[ reference ]
++        return if value.nil?
++
++        record_entity_expansion
++        unnormalize( value, entities )
+       end
+ 
+       # Escapes all possible entities
+@@ -463,35 +561,87 @@ module REXML
+ 
+       # Unescapes all possible entities
+       def unnormalize( string, entities=nil, filter=nil )
+-        rv = string.clone
+-        rv.gsub!( /\r\n?/, "\n" )
++        if string.include?("\r")
++          rv = string.gsub( Private::CARRIAGE_RETURN_NEWLINE_PATTERN, "\n" )
++        else
++          rv = string.dup
++        end
+         matches = rv.scan( REFERENCE_RE )
+         return rv if matches.size == 0
+-        rv.gsub!( /&#0*((?:\d+)|(?:x[a-fA-F0-9]+));/ ) {
++        rv.gsub!( Private::CHARACTER_REFERENCES ) {
+           m=$1
+-          m = "0#{m}" if m[0] == ?x
+-          [Integer(m)].pack('U*')
++          if m.start_with?("x")
++            code_point = Integer(m[1..-1], 16)
++          else
++            code_point = Integer(m, 10)
++          end
++          [code_point].pack('U*')
+         }
+         matches.collect!{|x|x[0]}.compact!
++        if filter
++          matches.reject! do |entity_reference|
++            filter.include?(entity_reference)
++          end
++        end
+         if matches.size > 0
+-          matches.each do |entity_reference|
+-            unless filter and filter.include?(entity_reference)
+-              entity_value = entity( entity_reference, entities )
+-              if entity_value
+-                re = /&#{entity_reference};/
+-                rv.gsub!( re, entity_value )
+-              else
+-                er = DEFAULT_ENTITIES[entity_reference]
+-                rv.gsub!( er[0], er[2] ) if er
++          matches.tally.each do |entity_reference, n|
++            entity_expansion_count_before = @entity_expansion_count
++            entity_value = entity( entity_reference, entities )
++            if entity_value
++              if n > 1
++                entity_expansion_count_delta =
++                  @entity_expansion_count - entity_expansion_count_before
++                record_entity_expansion(entity_expansion_count_delta * (n - 1))
++              end
++              re = Private::DEFAULT_ENTITIES_PATTERNS[entity_reference] || /&#{entity_reference};/
++              rv.gsub!( re, entity_value )
++              if rv.bytesize > @entity_expansion_text_limit
++                raise "entity expansion has grown too large"
+               end
++            else
++              er = DEFAULT_ENTITIES[entity_reference]
++              rv.gsub!( er[0], er[2] ) if er
+             end
+           end
+-          rv.gsub!( /&amp;/, '&' )
++          rv.gsub!( Private::DEFAULT_ENTITIES_PATTERNS['amp'], '&' )
+         end
+         rv
+       end
+ 
+       private
++      def add_namespace(prefix, uri)
++        @namespaces_restore_stack.last[prefix] = @namespaces[prefix]
++        if uri.nil?
++          @namespaces.delete(prefix)
++        else
++          @namespaces[prefix] = uri
++        end
++      end
++
++      def push_namespaces_restore
++        namespaces_restore = {}
++        @namespaces_restore_stack.push(namespaces_restore)
++        namespaces_restore
++      end
++
++      def pop_namespaces_restore
++        namespaces_restore = @namespaces_restore_stack.pop
++        namespaces_restore.each do |prefix, uri|
++          if uri.nil?
++            @namespaces.delete(prefix)
++          else
++            @namespaces[prefix] = uri
++          end
++        end
++      end
++
++      def record_entity_expansion(delta=1)
++        @entity_expansion_count += delta
++        if @entity_expansion_count > @entity_expansion_limit
++          raise "number of entity expansions exceeded, processing aborted."
++        end
++      end
++
+       def need_source_encoding_update?(xml_declaration_encoding)
+         return false if xml_declaration_encoding.nil?
+         return false if /\AUTF-16\z/i =~ xml_declaration_encoding
+@@ -499,16 +649,16 @@ module REXML
+       end
+ 
+       def parse_name(base_error_message)
+-        md = @source.match(/\A\s*#{NAME}/um, true)
++        md = @source.match(Private::NAME_PATTERN, true)
+         unless md
+-          if @source.match(/\A\s*\S/um)
++          if @source.match(/\S/um)
+             message = "#{base_error_message}: invalid name"
+           else
+             message = "#{base_error_message}: name is missing"
+           end
+           raise REXML::ParseException.new(message, @source)
+         end
+-        md[1]
++        md[0]
+       end
+ 
+       def parse_id(base_error_message,
+@@ -578,96 +728,114 @@ module REXML
+       end
+ 
+       def process_instruction
+-        match_data = @source.match(INSTRUCTION_PATTERN, true)
+-        unless match_data
+-          message = "Invalid processing instruction node"
+-          raise REXML::ParseException.new(message, @source)
++        name = parse_name("Malformed XML: Invalid processing instruction node")
++        if @source.match(/\s+/um, true)
++          match_data = @source.match(/(.*?)\?>/um, true)
++          unless match_data
++            raise ParseException.new("Malformed XML: Unclosed processing instruction", @source)
++          end
++          content = match_data[1]
++        else
++          content = nil
++          unless @source.match("?>", true)
++            raise ParseException.new("Malformed XML: Unclosed processing instruction", @source)
++          end
++        end
++        if name == "xml"
++          if @document_status
++            raise ParseException.new("Malformed XML: XML declaration is not at the start", @source)
++          end
++          version = VERSION.match(content)
++          version = version[1] unless version.nil?
++          encoding = ENCODING.match(content)
++          encoding = encoding[1] unless encoding.nil?
++          if need_source_encoding_update?(encoding)
++            @source.encoding = encoding
++          end
++          if encoding.nil? and /\AUTF-16(?:BE|LE)\z/i =~ @source.encoding
++            encoding = "UTF-16"
++          end
++          standalone = STANDALONE.match(content)
++          standalone = standalone[1] unless standalone.nil?
++          return [ :xmldecl, version, encoding, standalone ]
+         end
+-        [:processing_instruction, match_data[1], match_data[2]]
++        [:processing_instruction, name, content]
+       end
+ 
+-      def parse_attributes(prefixes, curr_ns)
++      def parse_attributes(prefixes)
+         attributes = {}
++        expanded_names = {}
+         closed = false
+-        match_data = @source.match(/^(.*?)(\/)?>/um, true)
+-        if match_data.nil?
+-          message = "Start tag isn't ended"
+-          raise REXML::ParseException.new(message, @source)
+-        end
+-
+-        raw_attributes = match_data[1]
+-        closed = !match_data[2].nil?
+-        return attributes, closed if raw_attributes.nil?
+-        return attributes, closed if raw_attributes.empty?
+-
+-        scanner = StringScanner.new(raw_attributes)
+-        until scanner.eos?
+-          if scanner.scan(/\s+/)
+-            break if scanner.eos?
+-          end
+-
+-          pos = scanner.pos
+-          loop do
+-            break if scanner.scan(ATTRIBUTE_PATTERN)
+-            unless scanner.scan(QNAME)
+-              message = "Invalid attribute name: <#{scanner.rest}>"
+-              raise REXML::ParseException.new(message, @source)
+-            end
+-            name = scanner[0]
+-            unless scanner.scan(/\s*=\s*/um)
++        while true
++          if @source.match(">", true)
++            return attributes, closed
++          elsif @source.match("/>", true)
++            closed = true
++            return attributes, closed
++          elsif match = @source.match(QNAME, true)
++            name = match[1]
++            prefix = match[2]
++            local_part = match[3]
++
++            unless @source.match(/\s*=\s*/um, true)
+               message = "Missing attribute equal: <#{name}>"
+               raise REXML::ParseException.new(message, @source)
+             end
+-            quote = scanner.scan(/['"]/)
+-            unless quote
++            unless match = @source.match(/(['"])/, true)
+               message = "Missing attribute value start quote: <#{name}>"
+               raise REXML::ParseException.new(message, @source)
+             end
+-            unless scanner.scan(/.*#{Regexp.escape(quote)}/um)
+-              match_data = @source.match(/^(.*?)(\/)?>/um, true)
+-              if match_data
+-                scanner << "/" if closed
+-                scanner << ">"
+-                scanner << match_data[1]
+-                scanner.pos = pos
+-                closed = !match_data[2].nil?
+-                next
+-              end
+-              message =
+-                "Missing attribute value end quote: <#{name}>: <#{quote}>"
++            quote = match[1]
++            start_position = @source.position
++            value = @source.read_until(quote)
++            unless value.chomp!(quote)
++              @source.position = start_position
++              message = "Missing attribute value end quote: <#{name}>: <#{quote}>"
+               raise REXML::ParseException.new(message, @source)
+             end
+-          end
+-          name = scanner[1]
+-          prefix = scanner[2]
+-          local_part = scanner[3]
+-          # quote = scanner[4]
+-          value = scanner[5]
+-          if prefix == "xmlns"
+-            if local_part == "xml"
+-              if value != "http://www.w3.org/XML/1998/namespace"
+-                msg = "The 'xml' prefix must not be bound to any other namespace "+
++            @source.match(/\s*/um, true)
++            if prefix == "xmlns"
++              if local_part == "xml"
++                if value != Private::XML_PREFIXED_NAMESPACE
++                  msg = "The 'xml' prefix must not be bound to any other namespace "+
++                    "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
++                  raise REXML::ParseException.new( msg, @source, self )
++                end
++              elsif local_part == "xmlns"
++                msg = "The 'xmlns' prefix must not be declared "+
+                   "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
+-                raise REXML::ParseException.new( msg, @source, self )
++                raise REXML::ParseException.new( msg, @source, self)
+               end
+-            elsif local_part == "xmlns"
+-              msg = "The 'xmlns' prefix must not be declared "+
+-                "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
+-              raise REXML::ParseException.new( msg, @source, self)
++              add_namespace(local_part, value)
++            elsif prefix
++              prefixes << prefix unless prefix == "xml"
+             end
+-            curr_ns << local_part
+-          elsif prefix
+-            prefixes << prefix unless prefix == "xml"
+-          end
+ 
+-          if attributes.has_key?(name)
+-            msg = "Duplicate attribute #{name.inspect}"
+-            raise REXML::ParseException.new(msg, @source, self)
+-          end
++            if attributes[name]
++              msg = "Duplicate attribute #{name.inspect}"
++              raise REXML::ParseException.new(msg, @source, self)
++            end
+ 
+-          attributes[name] = value
++            unless prefix == "xmlns"
++              uri = @namespaces[prefix]
++              expanded_name = [uri, local_part]
++              existing_prefix = expanded_names[expanded_name]
++              if existing_prefix
++                message = "Namespace conflict in adding attribute " +
++                          "\"#{local_part}\": " +
++                          "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
++                          "prefix \"#{prefix}\" = \"#{uri}\""
++                raise REXML::ParseException.new(message, @source, self)
++              end
++              expanded_names[expanded_name] = prefix
++            end
++
++            attributes[name] = value
++          else
++            message = "Invalid attribute name: <#{@source.buffer.split(%r{[/>\s]}).first}>"
++            raise REXML::ParseException.new(message, @source)
++          end
+         end
+-        return attributes, closed
+       end
+     end
+   end
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/lightparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/lightparser.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/lightparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/lightparser.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/pullparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/pullparser.rb
+similarity index 94%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/pullparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/pullparser.rb
+index f8b232a..a331eff 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/pullparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/pullparser.rb
+@@ -47,6 +47,18 @@ module REXML
+         @listeners << listener
+       end
+ 
++      def entity_expansion_count
++        @parser.entity_expansion_count
++      end
++
++      def entity_expansion_limit=( limit )
++        @parser.entity_expansion_limit = limit
++      end
++
++      def entity_expansion_text_limit=( limit )
++        @parser.entity_expansion_text_limit = limit
++      end
++
+       def each
+         while has_next?
+           yield self.pull
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/sax2parser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/sax2parser.rb
+similarity index 93%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/sax2parser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/sax2parser.rb
+index 6a24ce2..a51477d 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/sax2parser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/sax2parser.rb
+@@ -22,6 +22,18 @@ module REXML
+         @parser.source
+       end
+ 
++      def entity_expansion_count
++        @parser.entity_expansion_count
++      end
++
++      def entity_expansion_limit=( limit )
++        @parser.entity_expansion_limit = limit
++      end
++
++      def entity_expansion_text_limit=( limit )
++        @parser.entity_expansion_text_limit = limit
++      end
++
+       def add_listener( listener )
+         @parser.add_listener( listener )
+       end
+@@ -157,25 +169,8 @@ module REXML
+               end
+             end
+           when :text
+-            #normalized = @parser.normalize( event[1] )
+-            #handle( :characters, normalized )
+-            copy = event[1].clone
+-
+-            esub = proc { |match|
+-              if @entities.has_key?($1)
+-                @entities[$1].gsub(Text::REFERENCE, &esub)
+-              else
+-                match
+-              end
+-            }
+-
+-            copy.gsub!( Text::REFERENCE, &esub )
+-            copy.gsub!( Text::NUMERICENTITY ) {|m|
+-              m=$1
+-              m = "0#{m}" if m[0] == ?x
+-              [Integer(m)].pack('U*')
+-            }
+-            handle( :characters, copy )
++            unnormalized = @parser.unnormalize( event[1], @entities )
++            handle( :characters, unnormalized )
+           when :entitydecl
+             handle_entitydecl( event )
+           when :processing_instruction, :comment, :attlistdecl,
+@@ -264,6 +259,8 @@ module REXML
+       end
+ 
+       def get_namespace( prefix )
++        return nil if @namespace_stack.empty?
++
+         uris = (@namespace_stack.find_all { |ns| not ns[prefix].nil? }) ||
+           (@namespace_stack.find { |ns| not ns[nil].nil? })
+         uris[-1][prefix] unless uris.nil? or 0 == uris.size
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/streamparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/streamparser.rb
+similarity index 75%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/streamparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/streamparser.rb
+index 9e0eb0b..6c64d97 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/streamparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/streamparser.rb
+@@ -7,37 +7,42 @@ module REXML
+       def initialize source, listener
+         @listener = listener
+         @parser = BaseParser.new( source )
+-        @tag_stack = []
++        @entities = {}
+       end
+ 
+       def add_listener( listener )
+         @parser.add_listener( listener )
+       end
+ 
++      def entity_expansion_count
++        @parser.entity_expansion_count
++      end
++
++      def entity_expansion_limit=( limit )
++        @parser.entity_expansion_limit = limit
++      end
++
++      def entity_expansion_text_limit=( limit )
++        @parser.entity_expansion_text_limit = limit
++      end
++
+       def parse
+         # entity string
+         while true
+           event = @parser.pull
+           case event[0]
+           when :end_document
+-            unless @tag_stack.empty?
+-              tag_path = "/" + @tag_stack.join("/")
+-              raise ParseException.new("Missing end tag for '#{tag_path}'",
+-                                       @parser.source)
+-            end
+             return
+           when :start_element
+-            @tag_stack << event[1]
+             attrs = event[2].each do |n, v|
+               event[2][n] = @parser.unnormalize( v )
+             end
+             @listener.tag_start( event[1], attrs )
+           when :end_element
+             @listener.tag_end( event[1] )
+-            @tag_stack.pop
+           when :text
+-            normalized = @parser.unnormalize( event[1] )
+-            @listener.text( normalized )
++            unnormalized = @parser.unnormalize( event[1], @entities )
++            @listener.text( unnormalized )
+           when :processing_instruction
+             @listener.instruction( *event[1,2] )
+           when :start_doctype
+@@ -48,6 +53,7 @@ module REXML
+           when :comment, :attlistdecl, :cdata, :xmldecl, :elementdecl
+             @listener.send( event[0].to_s, *event[1..-1] )
+           when :entitydecl, :notationdecl
++            @entities[ event[1] ] = event[2] if event.size == 3
+             @listener.send( event[0].to_s, event[1..-1] )
+           when :externalentity
+             entity_reference = event[1]
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/treeparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/treeparser.rb
+similarity index 76%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/treeparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/treeparser.rb
+index bf9a425..4565a40 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/treeparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/treeparser.rb
+@@ -15,8 +15,6 @@ module REXML
+       end
+ 
+       def parse
+-        tag_stack = []
+-        in_doctype = false
+         entities = nil
+         begin
+           while true
+@@ -24,32 +22,24 @@ module REXML
+             #STDERR.puts "TREEPARSER GOT #{event.inspect}"
+             case event[0]
+             when :end_document
+-              unless tag_stack.empty?
+-                raise ParseException.new("No close tag for #{@build_context.xpath}",
+-                                         @parser.source, @parser)
+-              end
+               return
+             when :start_element
+-              tag_stack.push(event[1])
+               el = @build_context = @build_context.add_element( event[1] )
+               event[2].each do |key, value|
+                 el.attributes[key]=Attribute.new(key,value,self)
+               end
+             when :end_element
+-              tag_stack.pop
+               @build_context = @build_context.parent
+             when :text
+-              if not in_doctype
+-                if @build_context[-1].instance_of? Text
+-                  @build_context[-1] << event[1]
+-                else
+-                  @build_context.add(
+-                    Text.new(event[1], @build_context.whitespace, nil, true)
+-                  ) unless (
+-                    @build_context.ignore_whitespace_nodes and
+-                    event[1].strip.size==0
+-                  )
+-                end
++              if @build_context[-1].instance_of? Text
++                @build_context[-1] << event[1]
++              else
++                @build_context.add(
++                  Text.new(event[1], @build_context.whitespace, nil, true)
++                ) unless (
++                  @build_context.ignore_whitespace_nodes and
++                  event[1].strip.size==0
++                )
+               end
+             when :comment
+               c = Comment.new( event[1] )
+@@ -60,14 +50,12 @@ module REXML
+             when :processing_instruction
+               @build_context.add( Instruction.new( event[1], event[2] ) )
+             when :end_doctype
+-              in_doctype = false
+               entities.each { |k,v| entities[k] = @build_context.entities[k].value }
+               @build_context = @build_context.parent
+             when :start_doctype
+               doctype = DocType.new( event[1..-1], @build_context )
+               @build_context = doctype
+               entities = {}
+-              in_doctype = true
+             when :attlistdecl
+               n = AttlistDecl.new( event[1..-1] )
+               @build_context.add( n )
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/ultralightparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/ultralightparser.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/ultralightparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/ultralightparser.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/xpathparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/xpathparser.rb
+similarity index 79%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/parsers/xpathparser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/parsers/xpathparser.rb
+index d92678f..bd3b685 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/parsers/xpathparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/xpathparser.rb
+@@ -1,4 +1,5 @@
+ # frozen_string_literal: false
++
+ require_relative '../namespace'
+ require_relative '../xmltokens'
+ 
+@@ -38,108 +39,143 @@ module REXML
+         parsed
+       end
+ 
+-      def abbreviate( path )
+-        path = path.kind_of?(String) ? parse( path ) : path
+-        string = ""
+-        document = false
+-        while path.size > 0
+-          op = path.shift
++      def abbreviate(path_or_parsed)
++        if path_or_parsed.kind_of?(String)
++          parsed = parse(path_or_parsed)
++        else
++          parsed = path_or_parsed
++        end
++        components = []
++        component = nil
++        while parsed.size > 0
++          op = parsed.shift
+           case op
+           when :node
++            component << "node()"
+           when :attribute
+-            string << "/" if string.size > 0
+-            string << "@"
++            component = "@"
++            components << component
+           when :child
+-            string << "/" if string.size > 0
++            component = ""
++            components << component
+           when :descendant_or_self
+-            string << "/"
++            next_op = parsed[0]
++            if next_op == :node
++              parsed.shift
++              component = ""
++              components << component
++            else
++              component = "descendant-or-self::"
++              components << component
++            end
+           when :self
+-            string << "."
++            next_op = parsed[0]
++            if next_op == :node
++              parsed.shift
++              components << "."
++            else
++              component = "self::"
++              components << component
++            end
+           when :parent
+-            string << ".."
++            next_op = parsed[0]
++            if next_op == :node
++              parsed.shift
++              components << ".."
++            else
++              component = "parent::"
++              components << component
++            end
+           when :any
+-            string << "*"
++            component << "*"
+           when :text
+-            string << "text()"
++            component << "text()"
+           when :following, :following_sibling,
+                 :ancestor, :ancestor_or_self, :descendant,
+                 :namespace, :preceding, :preceding_sibling
+-            string << "/" unless string.size == 0
+-            string << op.to_s.tr("_", "-")
+-            string << "::"
++            component = op.to_s.tr("_", "-") << "::"
++            components << component
+           when :qname
+-            prefix = path.shift
+-            name = path.shift
+-            string << prefix+":" if prefix.size > 0
+-            string << name
++            prefix = parsed.shift
++            name = parsed.shift
++            component << prefix+":" if prefix.size > 0
++            component << name
+           when :predicate
+-            string << '['
+-            string << predicate_to_string( path.shift ) {|x| abbreviate( x ) }
+-            string << ']'
++            component << '['
++            component << predicate_to_path(parsed.shift) {|x| abbreviate(x)}
++            component << ']'
+           when :document
+-            document = true
++            components << ""
+           when :function
+-            string << path.shift
+-            string << "( "
+-            string << predicate_to_string( path.shift[0] ) {|x| abbreviate( x )}
+-            string << " )"
++            component << parsed.shift
++            component << "( "
++            component << predicate_to_path(parsed.shift[0]) {|x| abbreviate(x)}
++            component << " )"
+           when :literal
+-            string << %Q{ "#{path.shift}" }
++            component << quote_literal(parsed.shift)
+           else
+-            string << "/" unless string.size == 0
+-            string << "UNKNOWN("
+-            string << op.inspect
+-            string << ")"
++            component << "UNKNOWN("
++            component << op.inspect
++            component << ")"
+           end
+         end
+-        string = "/"+string if document
+-        return string
++        case components
++        when [""]
++          "/"
++        when ["", ""]
++          "//"
++        else
++          components.join("/")
++        end
+       end
+ 
+-      def expand( path )
+-        path = path.kind_of?(String) ? parse( path ) : path
+-        string = ""
++      def expand(path_or_parsed)
++        if path_or_parsed.kind_of?(String)
++          parsed = parse(path_or_parsed)
++        else
++          parsed = path_or_parsed
++        end
++        path = ""
+         document = false
+-        while path.size > 0
+-          op = path.shift
++        while parsed.size > 0
++          op = parsed.shift
+           case op
+           when :node
+-            string << "node()"
++            path << "node()"
+           when :attribute, :child, :following, :following_sibling,
+                 :ancestor, :ancestor_or_self, :descendant, :descendant_or_self,
+                 :namespace, :preceding, :preceding_sibling, :self, :parent
+-            string << "/" unless string.size == 0
+-            string << op.to_s.tr("_", "-")
+-            string << "::"
++            path << "/" unless path.size == 0
++            path << op.to_s.tr("_", "-")
++            path << "::"
+           when :any
+-            string << "*"
++            path << "*"
+           when :qname
+-            prefix = path.shift
+-            name = path.shift
+-            string << prefix+":" if prefix.size > 0
+-            string << name
++            prefix = parsed.shift
++            name = parsed.shift
++            path << prefix+":" if prefix.size > 0
++            path << name
+           when :predicate
+-            string << '['
+-            string << predicate_to_string( path.shift ) { |x| expand(x) }
+-            string << ']'
++            path << '['
++            path << predicate_to_path( parsed.shift ) { |x| expand(x) }
++            path << ']'
+           when :document
+             document = true
+           else
+-            string << "/" unless string.size == 0
+-            string << "UNKNOWN("
+-            string << op.inspect
+-            string << ")"
++            path << "UNKNOWN("
++            path << op.inspect
++            path << ")"
+           end
+         end
+-        string = "/"+string if document
+-        return string
++        path = "/"+path if document
++        path
+       end
+ 
+-      def predicate_to_string( path, &block )
+-        string = ""
+-        case path[0]
++      def predicate_to_path(parsed, &block)
++        path = ""
++        case parsed[0]
+         when :and, :or, :mult, :plus, :minus, :neq, :eq, :lt, :gt, :lteq, :gteq, :div, :mod, :union
+-          op = path.shift
++          op = parsed.shift
+           case op
+           when :eq
+             op = "="
+@@ -156,36 +192,50 @@ module REXML
+           when :union
+             op = "|"
+           end
+-          left = predicate_to_string( path.shift, &block )
+-          right = predicate_to_string( path.shift, &block )
+-          string << " "
+-          string << left
+-          string << " "
+-          string << op.to_s
+-          string << " "
+-          string << right
+-          string << " "
++          left = predicate_to_path( parsed.shift, &block )
++          right = predicate_to_path( parsed.shift, &block )
++          path << left
++          path << " "
++          path << op.to_s
++          path << " "
++          path << right
+         when :function
+-          path.shift
+-          name = path.shift
+-          string << name
+-          string << "( "
+-          string << predicate_to_string( path.shift, &block )
+-          string << " )"
++          parsed.shift
++          name = parsed.shift
++          path << name
++          path << "("
++          parsed.shift.each_with_index do |argument, i|
++            path << ", " if i > 0
++            path << predicate_to_path(argument, &block)
++          end
++          path << ")"
+         when :literal
+-          path.shift
+-          string << " "
+-          string << path.shift.inspect
+-          string << " "
++          parsed.shift
++          path << quote_literal(parsed.shift)
+         else
+-          string << " "
+-          string << yield( path )
+-          string << " "
++          path << yield( parsed )
+         end
+-        return string.squeeze(" ")
++        return path.squeeze(" ")
+       end
++      # For backward compatibility
++      alias_method :preciate_to_string, :predicate_to_path
+ 
+       private
++      def quote_literal( literal )
++        case literal
++        when String
++          # XPath 1.0 does not support escape characters.
++          # Assumes literal does not contain both single and double quotes.
++          if literal.include?("'")
++            "\"#{literal}\""
++          else
++            "'#{literal}'"
++          end
++        else
++          literal.inspect
++        end
++      end
++
+       #LocationPath
+       #  | RelativeLocationPath
+       #  | '/' RelativeLocationPath?
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/quickpath.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/quickpath.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/quickpath.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/quickpath.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/rexml.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/rexml.rb
+similarity index 92%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/rexml.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/rexml.rb
+index 8a01f0e..0fbd5eb 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/rexml.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/rexml.rb
+@@ -26,10 +26,12 @@
+ # - REXML::Document.
+ # - REXML::Element.
+ #
++# There's also an {REXML tutorial}[doc/rexml/tutorial_rdoc.html].
++#
+ module REXML
+   COPYRIGHT = "Copyright © 2001-2008 Sean Russell <ser@germane-software.com>"
+   DATE = "2008/019"
+-  VERSION = "3.2.5"
++  VERSION = "3.3.9"
+   REVISION = ""
+ 
+   Copyright = COPYRIGHT
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/sax2listener.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/sax2listener.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/sax2listener.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/sax2listener.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/security.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/security.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/security.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/security.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/source.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/source.rb
+similarity index 55%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/source.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/source.rb
+index 90b370b..dc0b532 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/source.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/source.rb
+@@ -1,8 +1,28 @@
+ # coding: US-ASCII
+ # frozen_string_literal: false
++
++require "strscan"
++
+ require_relative 'encoding'
+ 
+ module REXML
++  if StringScanner::Version < "1.0.0"
++    module StringScannerCheckScanString
++      refine StringScanner do
++        def check(pattern)
++          pattern = /#{Regexp.escape(pattern)}/ if pattern.is_a?(String)
++          super(pattern)
++        end
++
++        def scan(pattern)
++          pattern = /#{Regexp.escape(pattern)}/ if pattern.is_a?(String)
++          super(pattern)
++        end
++      end
++    end
++    using StringScannerCheckScanString
++  end
++
+   # Generates Source-s.  USE THIS CLASS.
+   class SourceFactory
+     # Generates a Source object
+@@ -30,26 +50,50 @@ module REXML
+   # objects and provides consumption of text
+   class Source
+     include Encoding
+-    # The current buffer (what we're going to read next)
+-    attr_reader :buffer
+     # The line number of the last consumed text
+     attr_reader :line
+     attr_reader :encoding
+ 
++    module Private
++      SCANNER_RESET_SIZE = 100000
++      PRE_DEFINED_TERM_PATTERNS = {}
++      pre_defined_terms = ["'", '"', "<"]
++      pre_defined_terms.each do |term|
++        PRE_DEFINED_TERM_PATTERNS[term] = /#{Regexp.escape(term)}/
++      end
++    end
++    private_constant :Private
++
+     # Constructor
+     # @param arg must be a String, and should be a valid XML document
+     # @param encoding if non-null, sets the encoding of the source to this
+     # value, overriding all encoding detection
+     def initialize(arg, encoding=nil)
+-      @orig = @buffer = arg
++      @orig = arg
++      @scanner = StringScanner.new(@orig)
+       if encoding
+         self.encoding = encoding
+       else
+         detect_encoding
+       end
+       @line = 0
++      @term_encord = {}
+     end
+ 
++    # The current buffer (what we're going to read next)
++    def buffer
++      @scanner.rest
++    end
++
++    def drop_parsed_content
++      if @scanner.pos > Private::SCANNER_RESET_SIZE
++        @scanner.string = @scanner.rest
++      end
++    end
++
++    def buffer_encoding=(encoding)
++      @scanner.string.force_encoding(encoding)
++    end
+ 
+     # Inherited from Encoding
+     # Overridden to support optimized en/decoding
+@@ -58,98 +102,78 @@ module REXML
+       encoding_updated
+     end
+ 
+-    # Scans the source for a given pattern.  Note, that this is not your
+-    # usual scan() method.  For one thing, the pattern argument has some
+-    # requirements; for another, the source can be consumed.  You can easily
+-    # confuse this method.  Originally, the patterns were easier
+-    # to construct and this method more robust, because this method
+-    # generated search regexps on the fly; however, this was
+-    # computationally expensive and slowed down the entire REXML package
+-    # considerably, since this is by far the most commonly called method.
+-    # @param pattern must be a Regexp, and must be in the form of
+-    # /^\s*(#{your pattern, with no groups})(.*)/.  The first group
+-    # will be returned; the second group is used if the consume flag is
+-    # set.
+-    # @param consume if true, the pattern returned will be consumed, leaving
+-    # everything after it in the Source.
+-    # @return the pattern, if found, or nil if the Source is empty or the
+-    # pattern is not found.
+-    def scan(pattern, cons=false)
+-      return nil if @buffer.nil?
+-      rv = @buffer.scan(pattern)
+-      @buffer = $' if cons and rv.size>0
+-      rv
++    def read(term = nil)
+     end
+ 
+-    def read
++    def read_until(term)
++      pattern = Private::PRE_DEFINED_TERM_PATTERNS[term] || /#{Regexp.escape(term)}/
++      data = @scanner.scan_until(pattern)
++      unless data
++        data = @scanner.rest
++        @scanner.pos = @scanner.string.bytesize
++      end
++      data
+     end
+ 
+-    def consume( pattern )
+-      @buffer = $' if pattern.match( @buffer )
++    def ensure_buffer
+     end
+ 
+-    def match_to( char, pattern )
+-      return pattern.match(@buffer)
++    def match(pattern, cons=false)
++      if cons
++        @scanner.scan(pattern).nil? ? nil : @scanner
++      else
++        @scanner.check(pattern).nil? ? nil : @scanner
++      end
+     end
+ 
+-    def match_to_consume( char, pattern )
+-      md = pattern.match(@buffer)
+-      @buffer = $'
+-      return md
++    def position
++      @scanner.pos
+     end
+ 
+-    def match(pattern, cons=false)
+-      md = pattern.match(@buffer)
+-      @buffer = $' if cons and md
+-      return md
++    def position=(pos)
++      @scanner.pos = pos
+     end
+ 
+     # @return true if the Source is exhausted
+     def empty?
+-      @buffer == ""
+-    end
+-
+-    def position
+-      @orig.index( @buffer )
++      @scanner.eos?
+     end
+ 
+     # @return the current line in the source
+     def current_line
+       lines = @orig.split
+-      res = lines.grep @buffer[0..30]
++      res = lines.grep @scanner.rest[0..30]
+       res = res[-1] if res.kind_of? Array
+       lines.index( res ) if res
+     end
+ 
+     private
++
+     def detect_encoding
+-      buffer_encoding = @buffer.encoding
++      scanner_encoding = @scanner.rest.encoding
+       detected_encoding = "UTF-8"
+       begin
+-        @buffer.force_encoding("ASCII-8BIT")
+-        if @buffer[0, 2] == "\xfe\xff"
+-          @buffer[0, 2] = ""
++        @scanner.string.force_encoding("ASCII-8BIT")
++        if @scanner.scan(/\xfe\xff/n)
+           detected_encoding = "UTF-16BE"
+-        elsif @buffer[0, 2] == "\xff\xfe"
+-          @buffer[0, 2] = ""
++        elsif @scanner.scan(/\xff\xfe/n)
+           detected_encoding = "UTF-16LE"
+-        elsif @buffer[0, 3] == "\xef\xbb\xbf"
+-          @buffer[0, 3] = ""
++        elsif @scanner.scan(/\xef\xbb\xbf/n)
+           detected_encoding = "UTF-8"
+         end
+       ensure
+-        @buffer.force_encoding(buffer_encoding)
++        @scanner.string.force_encoding(scanner_encoding)
+       end
+       self.encoding = detected_encoding
+     end
+ 
+     def encoding_updated
+       if @encoding != 'UTF-8'
+-        @buffer = decode(@buffer)
++        @scanner.string = decode(@scanner.rest)
+         @to_utf = true
+       else
+         @to_utf = false
+-        @buffer.force_encoding ::Encoding::UTF_8
++        @scanner.string.force_encoding(::Encoding::UTF_8)
+       end
+     end
+   end
+@@ -172,7 +196,7 @@ module REXML
+       end
+ 
+       if !@to_utf and
+-          @buffer.respond_to?(:force_encoding) and
++          @orig.respond_to?(:force_encoding) and
+           @source.respond_to?(:external_encoding) and
+           @source.external_encoding != ::Encoding::UTF_8
+         @force_utf8 = true
+@@ -181,65 +205,72 @@ module REXML
+       end
+     end
+ 
+-    def scan(pattern, cons=false)
+-      rv = super
+-      # You'll notice that this next section is very similar to the same
+-      # section in match(), but just a liiittle different.  This is
+-      # because it is a touch faster to do it this way with scan()
+-      # than the way match() does it; enough faster to warrant duplicating
+-      # some code
+-      if rv.size == 0
+-        until @buffer =~ pattern or @source.nil?
+-          begin
+-            @buffer << readline
+-          rescue Iconv::IllegalSequence
+-            raise
+-          rescue
+-            @source = nil
++    def read(term = nil, min_bytes = 1)
++      term = encode(term) if term
++      begin
++        str = readline(term)
++        @scanner << str
++        read_bytes = str.bytesize
++        begin
++          while read_bytes < min_bytes
++            str = readline(term)
++            @scanner << str
++            read_bytes += str.bytesize
+           end
++        rescue IOError
+         end
+-        rv = super
++        true
++      rescue Exception, NameError
++        @source = nil
++        false
+       end
+-      rv.taint if RUBY_VERSION < '2.7'
+-      rv
+     end
+ 
+-    def read
+-      begin
+-        @buffer << readline
+-      rescue Exception, NameError
+-        @source = nil
++    def read_until(term)
++      pattern = Private::PRE_DEFINED_TERM_PATTERNS[term] || /#{Regexp.escape(term)}/
++      term = @term_encord[term] ||= encode(term)
++      until str = @scanner.scan_until(pattern)
++        break if @source.nil?
++        break if @source.eof?
++        @scanner << readline(term)
++      end
++      if str
++        read if @scanner.eos? and !@source.eof?
++        str
++      else
++        rest = @scanner.rest
++        @scanner.pos = @scanner.string.bytesize
++        rest
+       end
+     end
+ 
+-    def consume( pattern )
+-      match( pattern, true )
++    def ensure_buffer
++      read if @scanner.eos? && @source
+     end
+ 
+     def match( pattern, cons=false )
+-      rv = pattern.match(@buffer)
+-      @buffer = $' if cons and rv
+-      while !rv and @source
+-        begin
+-          @buffer << readline
+-          rv = pattern.match(@buffer)
+-          @buffer = $' if cons and rv
+-        rescue
+-          @source = nil
++      # To avoid performance issue, we need to increase bytes to read per scan
++      min_bytes = 1
++      while true
++        if cons
++          md = @scanner.scan(pattern)
++        else
++          md = @scanner.check(pattern)
+         end
++        break if md
++        return nil if pattern.is_a?(String)
++        return nil if @source.nil?
++        return nil unless read(nil, min_bytes)
++        min_bytes *= 2
+       end
+-      rv.taint if RUBY_VERSION < '2.7'
+-      rv
++
++      md.nil? ? nil : @scanner
+     end
+ 
+     def empty?
+       super and ( @source.nil? || @source.eof? )
+     end
+ 
+-    def position
+-      @er_source.pos rescue 0
+-    end
+-
+     # @return the current line in the source
+     def current_line
+       begin
+@@ -263,15 +294,20 @@ module REXML
+     end
+ 
+     private
+-    def readline
+-      str = @source.readline(@line_break)
++    def readline(term = nil)
+       if @pending_buffer
++        begin
++          str = @source.readline(term || @line_break)
++        rescue IOError
++        end
+         if str.nil?
+           str = @pending_buffer
+         else
+           str = @pending_buffer + str
+         end
+         @pending_buffer = nil
++      else
++        str = @source.readline(term || @line_break)
+       end
+       return nil if str.nil?
+ 
+@@ -290,7 +326,7 @@ module REXML
+         @source.set_encoding(@encoding, @encoding)
+       end
+       @line_break = encode(">")
+-      @pending_buffer, @buffer = @buffer, ""
++      @pending_buffer, @scanner.string = @scanner.rest, ""
+       @pending_buffer.force_encoding(@encoding)
+       super
+     end
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/streamlistener.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/streamlistener.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/streamlistener.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/streamlistener.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/text.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb
+similarity index 86%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/text.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/text.rb
+index 050b09c..997f77d 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/text.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb
+@@ -1,4 +1,4 @@
+-# frozen_string_literal: false
++# frozen_string_literal: true
+ require_relative 'security'
+ require_relative 'entity'
+ require_relative 'doctype'
+@@ -131,7 +131,7 @@ module REXML
+     def Text.check string, pattern, doctype
+ 
+       # illegal anywhere
+-      if string !~ VALID_XML_CHARS
++      if !string.match?(VALID_XML_CHARS)
+         if String.method_defined? :encode
+           string.chars.each do |c|
+             case c.ord
+@@ -151,25 +151,45 @@ module REXML
+         end
+       end
+ 
+-      # context sensitive
+-      string.scan(pattern) do
+-        if $1[-1] != ?;
+-          raise "Illegal character #{$1.inspect} in raw string #{string.inspect}"
+-        elsif $1[0] == ?&
+-          if $5 and $5[0] == ?#
+-            case ($5[1] == ?x ? $5[2..-1].to_i(16) : $5[1..-1].to_i)
+-            when *VALID_CHAR
++      pos = 0
++      while (index = string.index(/<|&/, pos))
++        if string[index] == "<"
++          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
++        end
++
++        unless (end_index = string.index(/[^\s];/, index + 1))
++          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
++        end
++
++        value = string[(index + 1)..end_index]
++        if /\s/.match?(value)
++          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
++        end
++
++        if value[0] == "#"
++          character_reference = value[1..-1]
++
++          unless (/\A(\d+|x[0-9a-fA-F]+)\z/.match?(character_reference))
++            if character_reference[0] == "x" || character_reference[-1] == "x"
++              raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+             else
+-              raise "Illegal character #{$1.inspect} in raw string #{string.inspect}"
++              raise "Illegal character #{string.inspect} in raw string #{string.inspect}"
+             end
+-          # FIXME: below can't work but this needs API change.
+-          # elsif @parent and $3 and !SUBSTITUTES.include?($1)
+-          #   if !doctype or !doctype.entities.has_key?($3)
+-          #     raise "Undeclared entity '#{$1}' in raw string \"#{string}\""
+-          #   end
+           end
++
++          case (character_reference[0] == "x" ? character_reference[1..-1].to_i(16) : character_reference[0..-1].to_i)
++          when *VALID_CHAR
++          else
++            raise "Illegal character #{string.inspect} in raw string #{string.inspect}"
++          end
++        elsif !(/\A#{Entity::NAME}\z/um.match?(value))
++          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+         end
++
++        pos = end_index + 1
+       end
++
++      string
+     end
+ 
+     def node_type
+@@ -248,7 +268,8 @@ module REXML
+     #   u = Text.new( "sean russell", false, nil, true )
+     #   u.value   #-> "sean russell"
+     def value
+-      @unnormalized ||= Text::unnormalize( @string, doctype )
++      @unnormalized ||= Text::unnormalize(@string, doctype,
++                                          entity_expansion_text_limit: document&.entity_expansion_text_limit)
+     end
+ 
+     # Sets the contents of this text node.  This expects the text to be
+@@ -371,7 +392,7 @@ module REXML
+       copy = input.to_s
+       # Doing it like this rather than in a loop improves the speed
+       #copy = copy.gsub( EREFERENCE, '&amp;' )
+-      copy = copy.gsub( "&", "&amp;" )
++      copy = copy.gsub( "&", "&amp;" ) if copy.include?("&")
+       if doctype
+         # Replace all ampersands that aren't part of an entity
+         doctype.entities.each_value do |entity|
+@@ -382,18 +403,21 @@ module REXML
+       else
+         # Replace all ampersands that aren't part of an entity
+         DocType::DEFAULT_ENTITIES.each_value do |entity|
+-          copy = copy.gsub(entity.value, "&#{entity.name};" )
++          if copy.include?(entity.value)
++            copy = copy.gsub(entity.value, "&#{entity.name};" )
++          end
+         end
+       end
+       copy
+     end
+ 
+     # Unescapes all possible entities
+-    def Text::unnormalize( string, doctype=nil, filter=nil, illegal=nil )
++    def Text::unnormalize( string, doctype=nil, filter=nil, illegal=nil, entity_expansion_text_limit: nil )
++      entity_expansion_text_limit ||= Security.entity_expansion_text_limit
+       sum = 0
+       string.gsub( /\r\n?/, "\n" ).gsub( REFERENCE ) {
+         s = Text.expand($&, doctype, filter)
+-        if sum + s.bytesize > Security.entity_expansion_text_limit
++        if sum + s.bytesize > entity_expansion_text_limit
+           raise "entity expansion has grown too large"
+         else
+           sum += s.bytesize
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/undefinednamespaceexception.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/undefinednamespaceexception.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/undefinednamespaceexception.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/undefinednamespaceexception.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/validation/relaxng.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/validation/relaxng.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/validation/relaxng.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/validation/relaxng.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/validation/validation.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/validation/validation.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/validation/validation.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/validation/validation.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/validation/validationexception.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/validation/validationexception.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/validation/validationexception.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/validation/validationexception.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/xmldecl.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/xmldecl.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/xmldecl.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/xmldecl.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/xmltokens.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/xmltokens.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/xmltokens.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/xmltokens.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/xpath.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/xpath.rb
+similarity index 100%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/xpath.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/xpath.rb
+diff --git a/.bundle/gems/rexml-3.2.5/lib/rexml/xpath_parser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
+similarity index 99%
+rename from .bundle/gems/rexml-3.2.5/lib/rexml/xpath_parser.rb
+rename to .bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
+index d8b88e7..5eb1e5a 100644
+--- a/.bundle/gems/rexml-3.2.5/lib/rexml/xpath_parser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
+@@ -590,6 +590,7 @@ module REXML
+ 
+     def evaluate_predicate(expression, nodesets)
+       enter(:predicate, expression, nodesets) if @debug
++      new_nodeset_count = 0
+       new_nodesets = nodesets.collect do |nodeset|
+         new_nodeset = []
+         subcontext = { :size => nodeset.size }
+@@ -606,17 +607,20 @@ module REXML
+           result = result[0] if result.kind_of? Array and result.length == 1
+           if result.kind_of? Numeric
+             if result == node.position
+-              new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
++              new_nodeset_count += 1
++              new_nodeset << XPathNode.new(node, position: new_nodeset_count)
+             end
+           elsif result.instance_of? Array
+             if result.size > 0 and result.inject(false) {|k,s| s or k}
+               if result.size > 0
+-                new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
++                new_nodeset_count += 1
++                new_nodeset << XPathNode.new(node, position: new_nodeset_count)
+               end
+             end
+           else
+             if result
+-              new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
++              new_nodeset_count += 1
++              new_nodeset << XPathNode.new(node, position: new_nodeset_count)
+             end
+           end
+         end
+diff --git a/.bundle/gems/rexml-3.2.5/rexml-3.2.5.gemspec b/.bundle/gems/rexml-3.3.9/rexml-3.3.9.gemspec
+similarity index 40%
+rename from .bundle/gems/rexml-3.2.5/rexml-3.2.5.gemspec
+rename to .bundle/gems/rexml-3.3.9/rexml-3.3.9.gemspec
+index 5901070..8818ffb 100644
+--- a/.bundle/gems/rexml-3.2.5/rexml-3.2.5.gemspec
++++ b/.bundle/gems/rexml-3.3.9/rexml-3.3.9.gemspec
+@@ -1,36 +1,23 @@
+ # -*- encoding: utf-8 -*-
+-# stub: rexml 3.2.5 ruby lib
++# stub: rexml 3.3.9 ruby lib
+ 
+ Gem::Specification.new do |s|
+   s.name = "rexml".freeze
+-  s.version = "3.2.5"
++  s.version = "3.3.9"
+ 
+   s.required_rubygems_version = Gem::Requirement.new(">= 0".freeze) if s.respond_to? :required_rubygems_version=
++  s.metadata = { "changelog_uri" => "https://github.com/ruby/rexml/releases/tag/v3.3.9" } if s.respond_to? :metadata=
+   s.require_paths = ["lib".freeze]
+   s.authors = ["Kouhei Sutou".freeze]
+-  s.bindir = "exe".freeze
+-  s.date = "2021-04-05"
++  s.date = "2024-10-24"
+   s.description = "An XML toolkit for Ruby".freeze
+   s.email = ["kou@cozmixng.org".freeze]
+-  s.extra_rdoc_files = ["LICENSE.txt".freeze, "NEWS.md".freeze, "README.md".freeze, "doc/rexml/context.rdoc".freeze, "doc/rexml/tasks/rdoc/child.rdoc".freeze, "doc/rexml/tasks/rdoc/document.rdoc".freeze, "doc/rexml/tasks/rdoc/element.rdoc".freeze, "doc/rexml/tasks/rdoc/node.rdoc".freeze, "doc/rexml/tasks/rdoc/parent.rdoc".freeze, "doc/rexml/tasks/tocs/child_toc.rdoc".freeze, "doc/rexml/tasks/tocs/document_toc.rdoc".freeze, "doc/rexml/tasks/tocs/element_toc.rdoc".freeze, "doc/rexml/tasks/tocs/master_toc.rdoc".freeze, "doc/rexml/tasks/tocs/node_toc.rdoc".freeze, "doc/rexml/tasks/tocs/parent_toc.rdoc".freeze]
+-  s.files = ["LICENSE.txt".freeze, "NEWS.md".freeze, "README.md".freeze, "doc/rexml/context.rdoc".freeze, "doc/rexml/tasks/rdoc/child.rdoc".freeze, "doc/rexml/tasks/rdoc/document.rdoc".freeze, "doc/rexml/tasks/rdoc/element.rdoc".freeze, "doc/rexml/tasks/rdoc/node.rdoc".freeze, "doc/rexml/tasks/rdoc/parent.rdoc".freeze, "doc/rexml/tasks/tocs/child_toc.rdoc".freeze, "doc/rexml/tasks/tocs/document_toc.rdoc".freeze, "doc/rexml/tasks/tocs/element_toc.rdoc".freeze, "doc/rexml/tasks/tocs/master_toc.rdoc".freeze, "doc/rexml/tasks/tocs/node_toc.rdoc".freeze, "doc/rexml/tasks/tocs/parent_toc.rdoc".freeze, "lib/rexml.rb".freeze, "lib/rexml/attlistdecl.rb".freeze, "lib/rexml/attribute.rb".freeze, "lib/rexml/cdata.rb".freeze, "lib/rexml/child.rb".freeze, "lib/rexml/comment.rb".freeze, "lib/rexml/doctype.rb".freeze, "lib/rexml/document.rb".freeze, "lib/rexml/dtd/attlistdecl.rb".freeze, "lib/rexml/dtd/dtd.rb".freeze, "lib/rexml/dtd/elementdecl.rb".freeze, "lib/rexml/dtd/entitydecl.rb".freeze, "lib/rexml/dtd/notationdecl.rb".freeze, "lib/rexml/element.rb".freeze, "lib/rexml/encoding.rb".freeze, "lib/rexml/entity.rb".freeze, "lib/rexml/formatters/default.rb".freeze, "lib/rexml/formatters/pretty.rb".freeze, "lib/rexml/formatters/transitive.rb".freeze, "lib/rexml/functions.rb".freeze, "lib/rexml/instruction.rb".freeze, "lib/rexml/light/node.rb".freeze, "lib/rexml/namespace.rb".freeze, "lib/rexml/node.rb".freeze, "lib/rexml/output.rb".freeze, "lib/rexml/parent.rb".freeze, "lib/rexml/parseexception.rb".freeze, "lib/rexml/parsers/baseparser.rb".freeze, "lib/rexml/parsers/lightparser.rb".freeze, "lib/rexml/parsers/pullparser.rb".freeze, "lib/rexml/parsers/sax2parser.rb".freeze, "lib/rexml/parsers/streamparser.rb".freeze, "lib/rexml/parsers/treeparser.rb".freeze, "lib/rexml/parsers/ultralightparser.rb".freeze, "lib/rexml/parsers/xpathparser.rb".freeze, "lib/rexml/quickpath.rb".freeze, "lib/rexml/rexml.rb".freeze, "lib/rexml/sax2listener.rb".freeze, "lib/rexml/security.rb".freeze, "lib/rexml/source.rb".freeze, "lib/rexml/streamlistener.rb".freeze, "lib/rexml/text.rb".freeze, "lib/rexml/undefinednamespaceexception.rb".freeze, "lib/rexml/validation/relaxng.rb".freeze, "lib/rexml/validation/validation.rb".freeze, "lib/rexml/validation/validationexception.rb".freeze, "lib/rexml/xmldecl.rb".freeze, "lib/rexml/xmltokens.rb".freeze, "lib/rexml/xpath.rb".freeze, "lib/rexml/xpath_parser.rb".freeze]
++  s.extra_rdoc_files = ["LICENSE.txt".freeze, "NEWS.md".freeze, "README.md".freeze, "doc/rexml/context.rdoc".freeze, "doc/rexml/tasks/rdoc/child.rdoc".freeze, "doc/rexml/tasks/rdoc/document.rdoc".freeze, "doc/rexml/tasks/rdoc/element.rdoc".freeze, "doc/rexml/tasks/rdoc/node.rdoc".freeze, "doc/rexml/tasks/rdoc/parent.rdoc".freeze, "doc/rexml/tasks/tocs/child_toc.rdoc".freeze, "doc/rexml/tasks/tocs/document_toc.rdoc".freeze, "doc/rexml/tasks/tocs/element_toc.rdoc".freeze, "doc/rexml/tasks/tocs/master_toc.rdoc".freeze, "doc/rexml/tasks/tocs/node_toc.rdoc".freeze, "doc/rexml/tasks/tocs/parent_toc.rdoc".freeze, "doc/rexml/tutorial.rdoc".freeze]
++  s.files = ["LICENSE.txt".freeze, "NEWS.md".freeze, "README.md".freeze, "doc/rexml/context.rdoc".freeze, "doc/rexml/tasks/rdoc/child.rdoc".freeze, "doc/rexml/tasks/rdoc/document.rdoc".freeze, "doc/rexml/tasks/rdoc/element.rdoc".freeze, "doc/rexml/tasks/rdoc/node.rdoc".freeze, "doc/rexml/tasks/rdoc/parent.rdoc".freeze, "doc/rexml/tasks/tocs/child_toc.rdoc".freeze, "doc/rexml/tasks/tocs/document_toc.rdoc".freeze, "doc/rexml/tasks/tocs/element_toc.rdoc".freeze, "doc/rexml/tasks/tocs/master_toc.rdoc".freeze, "doc/rexml/tasks/tocs/node_toc.rdoc".freeze, "doc/rexml/tasks/tocs/parent_toc.rdoc".freeze, "doc/rexml/tutorial.rdoc".freeze, "lib/rexml.rb".freeze, "lib/rexml/attlistdecl.rb".freeze, "lib/rexml/attribute.rb".freeze, "lib/rexml/cdata.rb".freeze, "lib/rexml/child.rb".freeze, "lib/rexml/comment.rb".freeze, "lib/rexml/doctype.rb".freeze, "lib/rexml/document.rb".freeze, "lib/rexml/dtd/attlistdecl.rb".freeze, "lib/rexml/dtd/dtd.rb".freeze, "lib/rexml/dtd/elementdecl.rb".freeze, "lib/rexml/dtd/entitydecl.rb".freeze, "lib/rexml/dtd/notationdecl.rb".freeze, "lib/rexml/element.rb".freeze, "lib/rexml/encoding.rb".freeze, "lib/rexml/entity.rb".freeze, "lib/rexml/formatters/default.rb".freeze, "lib/rexml/formatters/pretty.rb".freeze, "lib/rexml/formatters/transitive.rb".freeze, "lib/rexml/functions.rb".freeze, "lib/rexml/instruction.rb".freeze, "lib/rexml/light/node.rb".freeze, "lib/rexml/namespace.rb".freeze, "lib/rexml/node.rb".freeze, "lib/rexml/output.rb".freeze, "lib/rexml/parent.rb".freeze, "lib/rexml/parseexception.rb".freeze, "lib/rexml/parsers/baseparser.rb".freeze, "lib/rexml/parsers/lightparser.rb".freeze, "lib/rexml/parsers/pullparser.rb".freeze, "lib/rexml/parsers/sax2parser.rb".freeze, "lib/rexml/parsers/streamparser.rb".freeze, "lib/rexml/parsers/treeparser.rb".freeze, "lib/rexml/parsers/ultralightparser.rb".freeze, "lib/rexml/parsers/xpathparser.rb".freeze, "lib/rexml/quickpath.rb".freeze, "lib/rexml/rexml.rb".freeze, "lib/rexml/sax2listener.rb".freeze, "lib/rexml/security.rb".freeze, "lib/rexml/source.rb".freeze, "lib/rexml/streamlistener.rb".freeze, "lib/rexml/text.rb".freeze, "lib/rexml/undefinednamespaceexception.rb".freeze, "lib/rexml/validation/relaxng.rb".freeze, "lib/rexml/validation/validation.rb".freeze, "lib/rexml/validation/validationexception.rb".freeze, "lib/rexml/xmldecl.rb".freeze, "lib/rexml/xmltokens.rb".freeze, "lib/rexml/xpath.rb".freeze, "lib/rexml/xpath_parser.rb".freeze]
+   s.homepage = "https://github.com/ruby/rexml".freeze
+   s.licenses = ["BSD-2-Clause".freeze]
+   s.rdoc_options = ["--main".freeze, "README.md".freeze]
+-  s.rubygems_version = "3.3.5".freeze
++  s.required_ruby_version = Gem::Requirement.new(">= 2.5.0".freeze)
++  s.rubygems_version = "3.4.20".freeze
+   s.summary = "An XML toolkit for Ruby".freeze
+-
+-  if s.respond_to? :specification_version then
+-    s.specification_version = 4
+-  end
+-
+-  if s.respond_to? :add_runtime_dependency then
+-    s.add_development_dependency(%q<bundler>.freeze, [">= 0"])
+-    s.add_development_dependency(%q<rake>.freeze, [">= 0"])
+-    s.add_development_dependency(%q<test-unit>.freeze, [">= 0"])
+-  else
+-    s.add_dependency(%q<bundler>.freeze, [">= 0"])
+-    s.add_dependency(%q<rake>.freeze, [">= 0"])
+-    s.add_dependency(%q<test-unit>.freeze, [">= 0"])
+-  end
+ end
+diff --git a/gems/bundled_gems b/gems/bundled_gems
+index 445d876..b696f1d 100644
+--- a/gems/bundled_gems
++++ b/gems/bundled_gems
+@@ -3,7 +3,7 @@ minitest 5.14.2 https://github.com/seattlerb/minitest
+ power_assert 1.2.1 https://github.com/ruby/power_assert
+ rake 13.0.3 https://github.com/ruby/rake
+ test-unit 3.3.7 https://github.com/test-unit/test-unit 3.3.7
+-rexml 3.2.5 https://github.com/ruby/rexml
++rexml 3.3.9 https://github.com/ruby/rexml
+ rss 0.2.9 https://github.com/ruby/rss 0.2.9
+ typeprof 0.15.2 https://github.com/ruby/typeprof
+ rbs 1.4.0 https://github.com/ruby/rbs

@@ -1,0 +1,132 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Thu, 19 Nov 2026 12:00:00 +0000
+Subject: [PATCH] Compare normalized namespace names for attribute conflicts
+
+The namespace-conflict check for attributes in BaseParser (moved there
+from the tree parser's attribute store in rexml 3.3.x) compares the
+namespace names exactly as written in the xmlns declarations. A
+declaration that spells part of the name with a character or
+predefined-entity reference therefore binds a "different" namespace,
+and two attributes with the same expanded name are accepted:
+
+  <r xmlns:a="urn:demo" xmlns:b="urn:dem&#111;" a:x="1" b:x="2"/>
+
+rexml 3.2.5's tree parser compared the resolved namespace values and
+rejected this document. Normalize each namespace name as an attribute
+value (whitespace, character references and predefined entities)
+before comparing. Undeclared prefixes, unprefixed attributes and the
+error message for a real conflict are unchanged.
+
+Each namespace name is normalized once, when it is declared, and each
+distinct normalized name gets a small integer id that is kept with the
+binding (and saved and restored with it at element scope). The
+conflict check compares these ids, so the work per start tag does not
+depend on the length of inherited namespace names. This also removes
+the per-attribute hashing of the full namespace name that the 3.3.x
+check did.
+
+There is no upstream fix at the time of writing. Applied to the rexml
+3.3.9 bundled by Patch1001 by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 8804b4d..81f4d52 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -188,6 +188,12 @@ module REXML
+         @stack = []
+         @entities = []
+         @namespaces = {"xml" => Private::XML_PREFIXED_NAMESPACE}
++        # Each distinct normalized namespace name gets a small integer id
++        # when it is declared; attribute conflict checks compare these ids,
++        # so per-tag work does not depend on the length of inherited URIs.
++        @namespace_name_ids = {}
++        @namespace_names = []
++        @namespace_ids = {"xml" => namespace_name_id(Private::XML_PREFIXED_NAMESPACE)}
+         @namespaces_restore_stack = []
+       end
+ 
+@@ -386,6 +392,7 @@ module REXML
+                   pairs[attdef[0]] = val
+                   if attdef[0] =~ /^xmlns:(.*)/
+                     @namespaces[$1] = val
++                    @namespace_ids[$1] = namespace_name_id(val)
+                   end
+                 end
+               end
+@@ -630,11 +637,14 @@ module REXML
+ 
+       private
+       def add_namespace(prefix, uri)
+-        @namespaces_restore_stack.last[prefix] = @namespaces[prefix]
++        @namespaces_restore_stack.last[prefix] =
++          [@namespaces[prefix], @namespace_ids[prefix]]
+         if uri.nil?
+           @namespaces.delete(prefix)
++          @namespace_ids.delete(prefix)
+         else
+           @namespaces[prefix] = uri
++          @namespace_ids[prefix] = namespace_name_id(uri)
+         end
+       end
+ 
+@@ -646,11 +656,13 @@ module REXML
+ 
+       def pop_namespaces_restore
+         namespaces_restore = @namespaces_restore_stack.pop
+-        namespaces_restore.each do |prefix, uri|
++        namespaces_restore.each do |prefix, (uri, namespace_id)|
+           if uri.nil?
+             @namespaces.delete(prefix)
++            @namespace_ids.delete(prefix)
+           else
+             @namespaces[prefix] = uri
++            @namespace_ids[prefix] = namespace_id
+           end
+         end
+       end
+@@ -658,12 +670,16 @@ module REXML
+       def verify_attribute_expanded_names(namespaced_names, tag_end_position)
+         expanded_names = {}
+         namespaced_names.each do |prefix, local_part|
+-          uri = @namespaces[prefix]
++          # Namespace names are compared after attribute-value normalization,
++          # so that "urn:x" and "urn:&#120;" are the same namespace. Each
++          # binding carries the id of its normalized name (namespace_name_id).
++          namespace_id = @namespace_ids[prefix]
+           # An undefined prefix is reported by the caller.
+-          next if prefix and uri.nil?
+-          expanded_name = [uri, local_part]
++          next if prefix and namespace_id.nil?
++          expanded_name = [namespace_id, local_part]
+           existing_prefix = expanded_names[expanded_name]
+           if existing_prefix
++            uri = @namespace_names[namespace_id]
+             message = "Namespace conflict in adding attribute " +
+                       "\"#{local_part}\": " +
+                       "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
+@@ -675,6 +691,25 @@ module REXML
+         end
+       end
+ 
++      # Returns the id of the normalized form of a namespace name. This runs
++      # once per namespace declaration, not once per tag using the binding.
++      def namespace_name_id(uri)
++        name = normalize_namespace_uri(uri)
++        @namespace_name_ids[name] ||= begin
++          @namespace_names << name
++          @namespace_names.size - 1
++        end
++      end
++
++      def normalize_namespace_uri(uri)
++        return uri unless uri.match?(/[&\t\n\r]/)
++        uri = uri.gsub(/\r\n?|[\t\n]/, " ")
++        return uri unless uri.include?("&")
++        unnormalize(uri)
++      rescue RangeError
++        uri
++      end
++
+       def record_entity_expansion(delta=1)
+         @entity_expansion_count += delta
+         if @entity_expansion_count > @entity_expansion_limit

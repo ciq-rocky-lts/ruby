@@ -1,0 +1,149 @@
+From: NAITOH Jun <naitoh@gmail.com>
+Date: Mon, 11 May 2026 10:37:54 +0900
+Subject: [PATCH] Fix infinite entity expansion by detecting circular
+ references (#312)
+
+Fix an issue where a `stack level too deep (SystemStackError)` error
+caused by a circular reference was not detected as an appropriate error.
+A circular entity reference now raises REXML::ParseException
+("Detected an entity reference loop") in the tree, SAX2, pull and
+stream parsers.
+
+Upstream: https://github.com/ruby/rexml/commit/a74ddd34860a938fb17b044befc21b575a88c9bd
+(GH-312, not yet released). Backported to the rexml 3.3.9 bundled by
+Patch1001 by CIQ: DocType#entity context adjusted for 3.3.9, the
+BaseParser#unnormalize hunk applied on top of Patch1007, and the
+upstream test and benchmark omitted (the bundled gem has no tests).
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb
+index f359048..bfb5630 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/doctype.rb
+@@ -178,8 +178,8 @@ module REXML
+       end
+     end
+ 
+-    def entity( name )
+-      @entities[name].unnormalized if @entities[name]
++    def entity( name, expanding: nil )
++      @entities[name].unnormalized(expanding: expanding) if @entities[name]
+     end
+ 
+     def add child
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+index 1ba5a7b..f55088f 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/entity.rb
+@@ -1,5 +1,7 @@
+ # frozen_string_literal: false
++require 'set'
+ require_relative 'child'
++require_relative 'parseexception'
+ require_relative 'source'
+ require_relative 'xmltokens'
+ 
+@@ -70,13 +72,20 @@ module REXML
+ 
+     # Evaluates to the unnormalized value of this entity; that is, replacing
+     # &ent; entities.
+-    def unnormalized
++    def unnormalized(expanding: nil)
+       document&.record_entity_expansion
+ 
+       return nil if @value.nil?
+ 
+-      @unnormalized = Text::unnormalize(@value, parent,
+-                                        entity_expansion_text_limit: document&.entity_expansion_text_limit)
++      expanding ||= Set.new
++      raise REXML::ParseException.new("Detected an entity reference loop: #{@name}") if expanding.include?(@name)
++
++      expanding.add(@name)
++      result = Text::unnormalize(@value, parent,
++                                 entity_expansion_text_limit: document&.entity_expansion_text_limit,
++                                 expanding: expanding)
++      expanding.delete(@name)
++      result
+     end
+ 
+     #once :unnormalized
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+index 9ef4f0e..21de35a 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -533,14 +533,20 @@ module REXML
+       end
+       private :pull_event
+ 
+-      def entity( reference, entities )
++      def entity( reference, entities, expanding: nil )
+         return unless entities
+ 
+         value = entities[ reference ]
+         return if value.nil?
+ 
++        expanding ||= Set.new
++        raise REXML::ParseException.new("Detected an entity reference loop: #{reference}", @source) if expanding.include?(reference)
++
+         record_entity_expansion
+-        unnormalize( value, entities )
++        expanding.add(reference)
++        result = unnormalize( value, entities, nil, expanding: expanding )
++        expanding.delete(reference)
++        result
+       end
+ 
+       # Escapes all possible entities
+@@ -560,7 +566,7 @@ module REXML
+       end
+ 
+       # Unescapes all possible entities
+-      def unnormalize( string, entities=nil, filter=nil )
++      def unnormalize( string, entities=nil, filter=nil, expanding: nil )
+         if string.include?("\r")
+           rv = string.gsub( Private::CARRIAGE_RETURN_NEWLINE_PATTERN, "\n" )
+         else
+@@ -590,7 +596,7 @@ module REXML
+           expanded_bytes = 0
+           matches.tally.each do |entity_reference, n|
+             entity_expansion_count_before = @entity_expansion_count
+-            entity_value = entity( entity_reference, entities )
++            entity_value = entity( entity_reference, entities, expanding: expanding )
+             if entity_value
+               if n > 1
+                 entity_expansion_count_delta =
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb
+index 997f77d..2b215f7 100644
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/text.rb
+@@ -412,11 +412,11 @@ module REXML
+     end
+ 
+     # Unescapes all possible entities
+-    def Text::unnormalize( string, doctype=nil, filter=nil, illegal=nil, entity_expansion_text_limit: nil )
++    def Text::unnormalize( string, doctype=nil, filter=nil, illegal=nil, entity_expansion_text_limit: nil, expanding: nil )
+       entity_expansion_text_limit ||= Security.entity_expansion_text_limit
+       sum = 0
+       string.gsub( /\r\n?/, "\n" ).gsub( REFERENCE ) {
+-        s = Text.expand($&, doctype, filter)
++        s = Text.expand($&, doctype, filter, expanding: expanding)
+         if sum + s.bytesize > entity_expansion_text_limit
+           raise "entity expansion has grown too large"
+         else
+@@ -426,7 +426,7 @@ module REXML
+       }
+     end
+ 
+-    def Text.expand(ref, doctype, filter)
++    def Text.expand(ref, doctype, filter, expanding: nil)
+       if ref[1] == ?#
+         if ref[2] == ?x
+           [ref[3...-1].to_i(16)].pack('U*')
+@@ -438,7 +438,7 @@ module REXML
+       elsif filter and filter.include?( ref[1...-1] )
+         ref
+       elsif doctype
+-        doctype.entity( ref[1...-1] ) or ref
++        doctype.entity( ref[1...-1], expanding: expanding ) or ref
+       else
+         entity_value = DocType::DEFAULT_ENTITIES[ ref[1...-1] ]
+         entity_value ? entity_value.value : ref

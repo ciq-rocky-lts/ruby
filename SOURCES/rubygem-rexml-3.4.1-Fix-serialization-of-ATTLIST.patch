@@ -1,0 +1,26 @@
+From: OlofKalufs <OlofKalufs@users.noreply.github.com>
+Date: Mon, 20 Jan 2025 23:13:00 +0100
+Subject: [PATCH] Fix serialization of ATTLIST is incorrect (#234)
+
+The parser consumed "<!" and "ATTLIST" before matching the rest of the
+declaration, so the contents passed to stream listeners and to AttlistDecl
+lacked the "<!ATTLIST" prefix and Document#write emitted a malformed DTD.
+Prepend it, as is already done for "<!ENTITY".
+
+Upstream: https://github.com/ruby/rexml/commit/107e273337b2e2160d6b0b15e10d0a9da0b9e164
+(rexml v3.4.1). Applied to the rexml 3.3.9 bundled by Patch1001 by CIQ;
+the bundled gem does not include tests, so the upstream test change is
+omitted.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -374,7 +374,7 @@
+               md = @source.match(Private::ATTLISTDECL_END, true)
+               raise REXML::ParseException.new( "Bad ATTLIST declaration!", @source ) if md.nil?
+               element = md[1]
+-              contents = md[0]
++              contents = "<!ATTLIST" + md[0]
+ 
+               pairs = {}
+               values = md[0].strip.scan( ATTDEF_RE )

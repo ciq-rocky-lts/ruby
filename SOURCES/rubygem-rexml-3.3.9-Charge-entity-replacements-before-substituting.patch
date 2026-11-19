@@ -1,0 +1,56 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Wed, 18 Nov 2026 23:45:00 +0000
+Subject: [PATCH] Charge entity replacements against the expansion text
+ limit before substituting
+
+BaseParser#unnormalize, used for text by the SAX2, pull and stream
+parsers, substituted every occurrence of an entity reference and only
+then compared the size of the whole result with
+entity_expansion_text_limit. A document with a large entity value
+referenced many times therefore allocated the full expansion (gigabytes
+for a document of about 1 MB) before the error was raised. Literal text
+also counted towards the limit, so a long text node containing a single
+small entity reference was rejected. The tree parser (Text.unnormalize)
+already charged only the replacement bytes, before appending them.
+
+Charge each replacement's bytes before it is appended and raise as
+soon as the limit is exceeded, so the limit bounds the memory used.
+This also charges references that are formed by character-reference
+substitution. Substitute with a block so that backslashes in entity
+values are inserted literally rather than interpreted as replacement
+syntax (\0, \\, \k<name>).
+
+This completes the entity-expansion limit added in rexml 3.3.x for the
+streaming parsers. There is no upstream fix at the time of writing.
+Applied to the rexml 3.3.9 bundled by Patch1001 by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/parsers/baseparser.rb
+@@ -584,6 +584,10 @@
+           end
+         end
+         if matches.size > 0
++          # Bytes added by entity replacements in this text, charged before
++          # each replacement is appended so that the expansion text limit
++          # bounds the memory used. Literal text is not charged.
++          expanded_bytes = 0
+           matches.tally.each do |entity_reference, n|
+             entity_expansion_count_before = @entity_expansion_count
+             entity_value = entity( entity_reference, entities )
+@@ -594,9 +598,12 @@
+                 record_entity_expansion(entity_expansion_count_delta * (n - 1))
+               end
+               re = Private::DEFAULT_ENTITIES_PATTERNS[entity_reference] || /&#{entity_reference};/
+-              rv.gsub!( re, entity_value )
+-              if rv.bytesize > @entity_expansion_text_limit
+-                raise "entity expansion has grown too large"
++              rv.gsub!( re ) do
++                expanded_bytes += entity_value.bytesize
++                if expanded_bytes > @entity_expansion_text_limit
++                  raise "entity expansion has grown too large"
++                end
++                entity_value
+               end
+             else
+               er = DEFAULT_ENTITIES[entity_reference]

@@ -1,0 +1,57 @@
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Wed, 18 Nov 2026 23:30:00 +0000
+Subject: [PATCH] xpath: reset predicate positions for each node set
+
+rexml 3.2.7 (06be5cf, "xpath: Fix wrong position with nested path",
+GH-122) moved the position counter in evaluate_predicate outside the
+loop over node sets, so positions kept counting across parents. A
+chained positional predicate such as //c[@a][1] or c[@a][last()] then
+selected only from the first parent's nodes instead of from each
+parent's set.
+
+Revert that change, assigning positions per node set again. Upstream
+reverted it in https://github.com/ruby/rexml/commit/2732516 (GH-317,
+not yet released) together with new parenthesized-XPath support,
+which does not apply on its own to 3.3.9. With this revert, a
+parenthesized expression such as (/a/b[1])[2] behaves as it did in
+rexml 3.2.5.
+
+Reverts: https://github.com/ruby/rexml/commit/06be5cfd081533f3bbf691717f51eb76268a5896
+(library change only). Applied to the rexml 3.3.9 bundled by Patch1001
+by CIQ.
+
+diff --git a/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb b/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
+--- a/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
++++ b/.bundle/gems/rexml-3.3.9/lib/rexml/xpath_parser.rb
+@@ -590,7 +590,6 @@
+ 
+     def evaluate_predicate(expression, nodesets)
+       enter(:predicate, expression, nodesets) if @debug
+-      new_nodeset_count = 0
+       new_nodesets = nodesets.collect do |nodeset|
+         new_nodeset = []
+         subcontext = { :size => nodeset.size }
+@@ -607,20 +606,17 @@
+           result = result[0] if result.kind_of? Array and result.length == 1
+           if result.kind_of? Numeric
+             if result == node.position
+-              new_nodeset_count += 1
+-              new_nodeset << XPathNode.new(node, position: new_nodeset_count)
++              new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
+             end
+           elsif result.instance_of? Array
+             if result.size > 0 and result.inject(false) {|k,s| s or k}
+               if result.size > 0
+-                new_nodeset_count += 1
+-                new_nodeset << XPathNode.new(node, position: new_nodeset_count)
++                new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
+               end
+             end
+           else
+             if result
+-              new_nodeset_count += 1
+-              new_nodeset << XPathNode.new(node, position: new_nodeset_count)
++              new_nodeset << XPathNode.new(node, position: new_nodeset.size + 1)
+             end
+           end
+         end
